@@ -37,3 +37,4 @@ Dispense ed eserciziari del corso. Il materiale si aggiorna automaticamente dura
 - [ESERCIZIARIO DI INFORMATICA — Funzioni di libreria](eserciziari/cap12_ese_funzioni_di_libreria.md)
 - [ESERCIZIARIO DI INFORMATICA — Funzioni proprie](eserciziari/cap13_ese_funzioni.md)
 - [ESERCIZIARIO DI INFORMATICA — Array monodimensionali](eserciziari/cap14_ese_array.md)
+- [ESERCIZIARIO DI INFORMATICA — Stringhe](eserciziari/cap15_ese_stringhe.md)

@@ -12,6 +12,7 @@
 * Sono disponibili tutti gli strumenti visti finora, comprese le funzioni dei Capitoli 12 e 13. Una funzione che lavora su un array riceve **sempre** anche la dimensione.
 * Prova ogni programma anche con i **casi limite**: un solo elemento, tutti gli elementi uguali, il valore cercato in prima e in ultima posizione o assente.
 * Quando il risultato dipende da `rand()`, l'output della traccia è un **esempio di output**: il tuo sarà diverso.
+* Nei problemi `[LIB]` scrivi il file `.c` di una **libreria del corso**: il file `.h` è dato e non si modifica, e un programma di prova già pronto ti dice quali funzioni sono corrette.
 
 ---
 
@@ -435,9 +436,66 @@ Posto non valido o gia' libero
 
 Che cosa deve stampare il programma quando entra la nona auto? Quali controlli servono prima di usare il numero del posto come indice?
 
-### P14.20 · [LAB]
+### P14.20 · [LIB]
 
-**Una libreria per i vettori.** Raccogli le funzioni del capitolo in un modulo, come la calcolatrice della sezione 13.8: un file di intestazione `vettori.h` (con le guardie) e un file `vettori.c` con le definizioni di `leggi_vettore`, `stampa_vettore`, `somma_vettore`, `media_vettore`, `posizione_massimo` e `inverti_vettore`. Il `main.c` di prova legge un vettore e stampa: il vettore, la somma, la media (due decimali), il massimo con il suo indice e il vettore invertito.
+**La libreria `my_vect_utils`.** Il file di intestazione `my_vect_utils.h` è nella dispensa (sezione «La libreria del capitolo») e te lo fornisce il docente: **non va modificato**. Scrivi il file `my_vect_utils.c` con le definizioni di tutte le funzioni, rispettando i commenti del `.h`. Poi collaudalo con il programma di prova `test_my_vect_utils.c`, già pronto, che chiama ogni funzione su casi noti e stampa `ok` oppure `ERRORE`:
+
+```c
+/* test_my_vect_utils.c - prova le funzioni di my_vect_utils su casi noti.
+   Ogni riga dice ok oppure ERRORE; alla fine il numero di errori. */
+#include <stdio.h>
+#include "my_vect_utils.h"
+
+int prova(int condizione, char descrizione[]);
+
+int main(void) {
+    int a[] = {3, -1, 4, -1, 5, 9, 2, 6};
+    int b[] = {7, 7, 7};
+    int c[] = {1, 2, 3, 4, 5};
+    int d[] = {1, 2, 3, 4};
+    int e[8];
+    int errori = 0;
+
+    errori += prova(vect_sum(a, 8) == 27, "vect_sum di 8 elementi");
+    errori += prova(vect_sum(a, 0) == 0, "vect_sum con n = 0");
+    /* 3.0 e 2.5 si rappresentano esattamente in binario: qui il confronto con == e' sicuro */
+    errori += prova(vect_mean(c, 5) == 3.0, "vect_mean di 1 2 3 4 5");
+    errori += prova(vect_mean(d, 4) == 2.5, "vect_mean non intera");
+    errori += prova(vect_max_index(a, 8) == 5, "vect_max_index");
+    errori += prova(vect_max_index(b, 3) == 0, "vect_max_index a parita': il primo");
+    errori += prova(vect_min_index(a, 8) == 1, "vect_min_index a parita': il primo");
+    errori += prova(vect_min_index(c, 1) == 0, "vect_min_index con un solo elemento");
+    errori += prova(vect_find(a, 8, 3) == 0, "vect_find in prima posizione");
+    errori += prova(vect_find(a, 8, 6) == 7, "vect_find in ultima posizione");
+    errori += prova(vect_find(a, 8, -1) == 1, "vect_find: la prima occorrenza");
+    errori += prova(vect_find(a, 8, 8) == -1, "vect_find di un valore assente");
+    errori += prova(vect_count(a, 8, -1) == 2, "vect_count");
+    errori += prova(vect_count(b, 3, 7) == 3, "vect_count di tutti gli elementi");
+    errori += prova(vect_count(a, 8, 0) == 0, "vect_count di un valore assente");
+    vect_copy(e, a, 8);
+    errori += prova(vect_equal(e, a, 8), "vect_copy e vect_equal");
+    e[7] = 0;
+    errori += prova(!vect_equal(e, a, 8), "vect_equal: ultimo elemento diverso");
+    vect_reverse(c, 5);
+    errori += prova(c[0] == 5 && c[2] == 3 && c[4] == 1, "vect_reverse con n dispari");
+    vect_reverse(d, 4);
+    errori += prova(d[0] == 4 && d[1] == 3 && d[2] == 2 && d[3] == 1, "vect_reverse con n pari");
+    printf("Errori: %d\n", errori);
+    return 0;
+}
+
+/* stampa l'esito di una prova e restituisce 1 se e' fallita */
+int prova(int condizione, char descrizione[]) {
+    if (condizione) {
+        printf("ok      %s\n", descrizione);
+        return 0;
+    }
+    printf("ERRORE  %s\n", descrizione);
+    return 1;
+}
+```
+
+Quando tutte le righe dicono `ok`, scrivi un `main.c` che usa la libreria: legge un vettore con `vect_read` e stampa il vettore, la somma, la media (due decimali), il massimo con il suo indice, quante volte compare il massimo e il vettore invertito; se i dati non sono validi stampa `Dati non validi`.
 
 ```text
 INPUT
@@ -448,12 +506,100 @@ OUTPUT
 Somma: 75
 Media: 12.50
 Massimo: 22 (indice 2)
+Il massimo compare 2 volte
 5 22 9 22 3 14 
 ```
 
-1. Compila in due passi (`-c` per ciascun file `.c`, poi il collegamento) e poi in un solo comando. Che cosa succede se dimentichi `vettori.c` nel comando unico?
-2. `media_vettore` può usare `somma_vettore`: dove deve stare il prototipo perché il compilatore lo conosca?
-3. Aggiungi al modulo una funzione a tua scelta tra quelle dei problemi precedenti (per esempio `conta_pari` o `prima_posizione`) e usala nel `main` senza modificare gli altri file: quali file ricompili?
+1. Compila in due passi (`-c` per ciascun file `.c`, poi il collegamento) e poi in un solo comando. Che cosa succede se dimentichi `my_vect_utils.c` nel comando unico?
+2. Una riga `ERRORE` ti dice **quale** funzione è sbagliata e con quale caso: rompi di proposito `vect_max_index` scrivendo `>=` al posto di `>` e guarda quale prova se ne accorge. Perché le prove usano vettori con valori ripetuti e negativi?
+3. `vect_mean` può usare `vect_sum`: dove deve stare il prototipo perché il compilatore lo conosca?
+4. Se non sei riuscito a finire `my_vect_utils.c`, puoi collegare il file `my_vect_utils.o` fornito dal docente: che comando usi? Perché non ti serve il suo `.c`?
+
+### P14.21 · [LIB]
+
+**La libreria `my_vect_math`.** Come nel Problema P14.20: il file `my_vect_math.h` è nella dispensa e non va modificato; scrivi `my_vect_math.c` e collaudalo con `test_my_vect_math.c`. Le funzioni lavorano su vettori di `double` del piano o dello spazio; `vect_norm` e `vect_dist` usano `sqrt` di `math.h`.
+
+```c
+/* test_my_vect_math.c - prova le funzioni di my_vect_math su casi noti.
+   Ogni riga dice ok oppure ERRORE; alla fine il numero di errori. */
+#include <stdio.h>
+#include <math.h>
+#include "my_vect_math.h"
+
+#define EPS 1e-9
+
+int prova(int condizione, char descrizione[]);
+int quasi_uguali(double x, double y);
+
+int main(void) {
+    double a[] = {1, 2, 2};
+    double b[] = {3, -1, 0.5};
+    double p[] = {3, 4};
+    double o[] = {0, 0};
+    double r[3];
+    int errori = 0;
+
+    vect_add(a, b, r, 3);
+    errori += prova(quasi_uguali(r[0], 4) && quasi_uguali(r[1], 1) && quasi_uguali(r[2], 2.5), "vect_add");
+    vect_sub(a, b, r, 3);
+    errori += prova(quasi_uguali(r[0], -2) && quasi_uguali(r[1], 3) && quasi_uguali(r[2], 1.5), "vect_sub");
+    vect_scale(a, -2, r, 3);
+    errori += prova(quasi_uguali(r[0], -2) && quasi_uguali(r[1], -4) && quasi_uguali(r[2], -4), "vect_scale");
+    errori += prova(quasi_uguali(vect_dot(a, b, 3), 2), "vect_dot");
+    errori += prova(quasi_uguali(vect_dot(p, o, 2), 0), "vect_dot con il vettore nullo");
+    errori += prova(quasi_uguali(vect_norm(a, 3), 3), "vect_norm nello spazio");
+    errori += prova(quasi_uguali(vect_norm(p, 2), 5), "vect_norm nel piano");
+    errori += prova(quasi_uguali(vect_dist(p, o, 2), 5), "vect_dist");
+    errori += prova(quasi_uguali(vect_dist(a, a, 3), 0), "vect_dist di un punto da se stesso");
+    errori += prova(vect_unit(p, r, 2) && quasi_uguali(r[0], 0.6) && quasi_uguali(r[1], 0.8), "vect_unit");
+    errori += prova(vect_unit(o, r, 2) == 0, "vect_unit del vettore nullo");
+    vect_add(a, a, a, 3);
+    errori += prova(quasi_uguali(a[0], 2) && quasi_uguali(a[1], 4) && quasi_uguali(a[2], 4), "vect_add con r uguale ad a");
+    printf("Errori: %d\n", errori);
+    return 0;
+}
+
+/* stampa l'esito di una prova e restituisce 1 se e' fallita */
+int prova(int condizione, char descrizione[]) {
+    if (condizione) {
+        printf("ok      %s\n", descrizione);
+        return 0;
+    }
+    printf("ERRORE  %s\n", descrizione);
+    return 1;
+}
+
+/* i double si confrontano con una tolleranza (Capitolo 8) */
+int quasi_uguali(double x, double y) {
+    return fabs(x - y) < EPS;
+}
+```
+
+Poi usa la libreria per un problema di fisica. Su un carrello agiscono due forze **F1** e **F2** (in newton, tre componenti ciascuna), mentre il carrello si sposta del vettore **s** (in metri). Stampa la forza risultante, la sua intensità, la sua direzione (il versore), la lunghezza dello spostamento e il **lavoro** compiuto dalla risultante, che è il prodotto scalare tra forza e spostamento. Se le forze si annullano, la direzione non esiste.
+
+**Input:** tre righe di tre reali: **F1**, **F2**, **s**.
+
+**Output:** cinque righe.
+
+```text
+INPUT
+3 0 4
+1 2 -2
+2 0 0
+OUTPUT
+Risultante: (4.00, 2.00, 2.00)
+Intensita': 4.90 N
+Direzione: (0.82, 0.41, 0.41)
+Spostamento: 2.00 m
+Lavoro: 8.00 J
+```
+
+Con le forze `1 2 3` e `-1 -2 -3` la terza riga diventa `Direzione: nessuna (forze in equilibrio)`.
+
+1. Perché `vect_add` riceve un terzo array invece di restituire il risultato con `return`? Perché invece `vect_dot` e `vect_norm` usano `return`?
+2. Il `.h` dice che `r` può coincidere con `a` o con `b`: `vect_add(a, b, a, 3)` aggiunge `b` ad `a`. La tua `vect_add` funziona anche così? Quale delle prove lo controlla?
+3. Perché le prove confrontano i `double` con una tolleranza invece che con `==`?
+4. `vect_norm` si può scrivere con una sola riga usando `vect_dot`: come?
 
 ## Sezione B — Quesiti di verifica
 

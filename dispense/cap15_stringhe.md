@@ -1028,6 +1028,64 @@ Un'app aiuta a risolvere i cruciverba e lavora su parole di sole lettere minusco
 2. Scrivi una funzione ricorsiva che conta le vocali di una parola. Che cosa restituisce per la stringa vuota?
 3. Esegui `anagrammi` con `"ab"` e con `"aab"`. Quanti anagrammi stampa nel secondo caso? Sono tutti diversi? Perché?
 
+## La libreria del capitolo
+
+Come nel Capitolo 14, le funzioni del capitolo diventano una libreria del corso: **`my_string`**. Le prime quattro rifanno le funzioni di `string.h` (sezione 15.4); le altre sono quelle che abbiamo scritto negli esempi, con un nome inglese:
+
+| Nel capitolo | Nella libreria |
+|---|---|
+| `lunghezza` | `my_strlen` |
+| `copia` | `my_strcpy` |
+| `strcat` (sezione 15.4) | `my_strcat` |
+| `confronta` | `my_strcmp` |
+| `leggi_riga` | `my_read_line` |
+| `in_minuscolo` | `my_strlower` |
+| `conta_parole` | `my_count_words` |
+
+Il prefisso `my_` non è un vezzo. Una funzione propria chiamata `strlen` entra in conflitto con quella della libreria standard: se il programma include `string.h` il `gcc` dà l'errore `conflicting types for 'strlen'`, e anche senza `string.h` avvisa `conflicting types for built-in function 'strlen'`, perché il compilatore conosce già quella funzione. Il prefisso evita il conflitto e dice a colpo d'occhio da quale libreria viene una funzione.
+
+```c
+/* my_string.h - funzioni sulle stringhe scritte senza string.h e ctype.h (Capitolo 15).
+   Il prefisso my_ evita il conflitto con le funzioni della libreria standard. */
+#ifndef MY_STRING_H
+#define MY_STRING_H
+
+/* --- Le funzioni di string.h, rifatte --- */
+
+/* Restituisce la lunghezza di s (i caratteri prima del terminatore). */
+int my_strlen(char s[]);
+
+/* Copia src in dest, terminatore compreso. dest deve avere posto per my_strlen(src) + 1 caratteri. */
+void my_strcpy(char dest[], char src[]);
+
+/* Accoda src alla fine di dest. dest deve avere posto per entrambe le stringhe e il terminatore. */
+void my_strcat(char dest[], char src[]);
+
+/* Confronta a e b in ordine lessicografico (codici ASCII): restituisce un valore
+   negativo se a viene prima di b, 0 se sono uguali, positivo se viene dopo. */
+int my_strcmp(char a[], char b[]);
+
+/* --- Funzioni aggiunte nel corso del capitolo --- */
+
+/* Legge una riga in s (al massimo cap - 1 caratteri), toglie l'a capo e,
+   se la riga era troppo lunga, scarta il resto. A fine input s diventa "". */
+void my_read_line(char s[], int cap);
+
+/* Porta s in minuscolo (o in maiuscolo), sul posto; gli altri caratteri non cambiano. */
+void my_strlower(char s[]);
+void my_strupper(char s[]);
+
+/* Restituisce il numero di parole di s (sequenze di caratteri diversi dallo spazio). */
+int my_count_words(char s[]);
+
+/* Restituisce quante volte c compare in s, senza distinguere maiuscole e minuscole. */
+int my_count_char(char s[], char c);
+
+#endif
+```
+
+Nei commenti c'è quello che la sezione 15.5 dice dei parametri: le funzioni che **leggono** una stringa non ricevono la dimensione, quella che la **scrive** da tastiera (`my_read_line`) riceve la capacità, e quelle che scrivono in `dest` (`my_strcpy`, `my_strcat`) dichiarano nel commento quanto posto deve esserci, perché il controllo spetta a chi chiama. Nell'eserciziario la libreria si costruisce in due tempi (Problemi P15.02 e P15.18); nel secondo si progettano anche due funzioni nuove, scegliendo da sé i prototipi.
+
 ## Il progetto personale con le stringhe
 
 Il progetto di ognuno, che dal Capitolo 14 conserva i dati in array, può ora gestire **testo**. Qualche idea:

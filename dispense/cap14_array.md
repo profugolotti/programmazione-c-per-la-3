@@ -1025,6 +1025,111 @@ Un sensore misura l'umidità del terreno di un orto (in percentuale, da 0 a 100)
 3. Una sequenza si dice **palindroma** se letta al contrario è uguale: `40 35 30 35 40`. Scrivi una funzione ricorsiva `int palindromo(int v[], int primo, int ultimo)` che confronta gli estremi e poi chiama sé stessa sulla parte interna. Qual è il caso base, con un numero pari e con un numero dispari di elementi?
 4. Disegna la pila delle chiamate di `somma` con l'array `{40, 35, 30}`: quanti RDA ci sono al massimo? Che cosa contiene, in ognuno, il parametro `v`?
 
+## La libreria del capitolo
+
+Nella sezione 13.8 abbiamo raccolto le funzioni della calcolatrice in una **libreria** (un modulo): un file di intestazione `.h` con i prototipi e un file `.c` con le definizioni. Da questo capitolo in poi ogni capitolo ha la sua libreria, che cresce con gli esercizi e si riusa nei capitoli successivi, come succede nelle aziende, dove ognuno lavora sul proprio modulo rispettando i prototipi concordati con il gruppo.
+
+Le librerie del corso hanno nomi **inglesi**, come quasi tutto il codice che si incontra fuori dalla scuola, e ogni funzione comincia con un **prefisso** che dice a quale libreria appartiene: qui `vect_`, da *vector*. Le librerie degli array sono due:
+
+* **`my_vect_utils`** (*utilità per i vettori*): le operazioni di base della sezione 14.4 e della sezione 14.6 sui vettori di `int`;
+* **`my_vect_math`** (*matematica dei vettori*): il **calcolo vettoriale** della fisica e della geometria su vettori di `double`. Un vettore del piano ha due componenti, uno dello spazio tre: si sommano componente per componente, si moltiplicano per un numero e hanno una lunghezza (la **norma**), calcolata con `sqrt` (sezione 12.3).
+
+Molte funzioni le abbiamo già scritte, con un nome italiano:
+
+| Nel capitolo | Nella libreria |
+|---|---|
+| `stampa` | `vect_print` |
+| `totale` | `vect_sum` |
+| `posizione_massimo` | `vect_max_index` |
+| la ricerca lineare della sezione 14.4 | `vect_find` |
+| `inverti` | `vect_reverse` |
+| la copia elemento per elemento della sezione 14.2 | `vect_copy` |
+
+Il file `.h` è il **contratto** tra chi scrive la libreria e chi la usa: per ogni funzione un commento dice che cosa riceve, che cosa restituisce, che cosa modifica e che cosa richiede (per esempio `n >= 1`). Chi usa la libreria legge solo il `.h`; chi la scrive deve rispettarlo alla lettera.
+
+```c
+/* my_vect_utils.h - funzioni di utilita' sui vettori di int (Capitolo 14).
+   Ogni funzione riceve il vettore e la sua dimensione logica n. */
+#ifndef MY_VECT_UTILS_H
+#define MY_VECT_UTILS_H
+
+/* Legge n e poi n interi in v. Restituisce n, oppure 0 se n non e' tra 1 e max
+   (in quel caso v non viene modificato). */
+int vect_read(int v[], int max);
+
+/* Stampa gli n elementi di v separati da uno spazio, poi va a capo. */
+void vect_print(int v[], int n);
+
+/* Restituisce la somma degli elementi (0 se n vale 0). */
+int vect_sum(int v[], int n);
+
+/* Restituisce la media degli elementi. Richiede n >= 1. */
+double vect_mean(int v[], int n);
+
+/* Restituisce l'indice del massimo; a parita', il primo. Richiede n >= 1. */
+int vect_max_index(int v[], int n);
+
+/* Restituisce l'indice del minimo; a parita', il primo. Richiede n >= 1. */
+int vect_min_index(int v[], int n);
+
+/* Restituisce l'indice della prima occorrenza di x, oppure -1 se x non c'e'. */
+int vect_find(int v[], int n, int x);
+
+/* Restituisce quante volte x compare in v. */
+int vect_count(int v[], int n, int x);
+
+/* Copia i primi n elementi di src in dest (dest deve avere almeno n elementi). */
+void vect_copy(int dest[], int src[], int n);
+
+/* Restituisce 1 se a e b sono uguali elemento per elemento, 0 altrimenti. */
+int vect_equal(int a[], int b[], int n);
+
+/* Inverte v sul posto: il primo elemento diventa l'ultimo, e cosi' via. */
+void vect_reverse(int v[], int n);
+
+#endif
+```
+
+```c
+/* my_vect_math.h - calcolo vettoriale su vettori di double (Capitolo 14).
+   Un vettore di n componenti rappresenta un vettore del piano (n = 2) o dello spazio (n = 3).
+   Il risultato vettoriale va in r, che puo' anche coincidere con a o con b. */
+#ifndef MY_VECT_MATH_H
+#define MY_VECT_MATH_H
+
+/* Legge le n componenti di v. */
+void vect_read_real(double v[], int n);
+
+/* Stampa v nella forma (1.00, -2.50, 3.00), poi va a capo. */
+void vect_print_real(double v[], int n);
+
+/* r = a + b, componente per componente. */
+void vect_add(double a[], double b[], double r[], int n);
+
+/* r = a - b, componente per componente. */
+void vect_sub(double a[], double b[], double r[], int n);
+
+/* r = k * a (prodotto per uno scalare). */
+void vect_scale(double a[], double k, double r[], int n);
+
+/* Restituisce il prodotto scalare a . b = a0*b0 + a1*b1 + ... */
+double vect_dot(double a[], double b[], int n);
+
+/* Restituisce la norma (lunghezza) di a: la radice di a . a */
+double vect_norm(double a[], int n);
+
+/* Restituisce la distanza tra i punti a e b: la norma di a - b. */
+double vect_dist(double a[], double b[], int n);
+
+/* Scrive in r il versore di a (stessa direzione, norma 1) e restituisce 1;
+   se a e' il vettore nullo non modifica r e restituisce 0. */
+int vect_unit(double a[], double r[], int n);
+
+#endif
+```
+
+Due osservazioni sui prototipi. Il risultato di una somma di vettori è un vettore, e una funzione non può restituire un array (sezione 14.6): per questo `vect_add` riceve un terzo array `r` in cui scrivere. Il prodotto scalare e la norma, invece, sono **numeri**, e si restituiscono con `return`. Nell'eserciziario (Problemi P14.20 e P14.21) si scrivono i due file `.c` e si collaudano con un `main` di prova già pronto.
+
 ## Il progetto personale con gli array
 
 Il progetto che ognuno sviluppa da inizio anno (con il menu dei Capitoli 10 e 11 e le funzioni del Capitolo 13) può ora **ricordare** i dati. Qualche idea:
