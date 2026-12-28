@@ -295,6 +295,10 @@ Dentro la funzione lo scambio è riuscito; fuori no. Il motivo è il **passaggio
 | `a` | `scambia` | 3 (copia di `x`) | 5 |
 | `b` | `scambia` | 5 (copia di `y`) | 3 |
 
+La figura mostra la **pila** (sezione 13.3) nei tre momenti. Ogni chiamata ha il suo blocco di memoria, disegnato come una fascia: a sinistra c'è la chiamata, con i valori passati, dentro le variabili. `a` e `b` sono variabili **diverse** da `x` e `y`, in un'altra fascia; quando `scambia` termina, la sua fascia viene eliminata (è barrata) e `x` e `y` non sono cambiate.
+
+![La pila durante scambia(3, 5): a e b sono copie di x e y; lo scambio avviene tra le copie, che spariscono al ritorno](../immagini/cap13_pila_scambia_valore.png)
+
 Questa è una **protezione**: una funzione non può rovinare per errore le variabili di chi la chiama. Ma è anche un limite: con il solo `return` una funzione restituisce un solo valore e non può modificare le variabili del `main`. Come fa allora `scanf` a scrivere dentro `x`? Perché riceve non il valore, ma l'**indirizzo** di `x` (è il significato di `&x`). Lo vedremo nelle sezioni 13.6 e 13.7. Prima, però, vogliamo capire che cosa succede esattamente in memoria a ogni chiamata.
 
 ## 13.3 L'ambiente di esecuzione: la pila e i record di attivazione
@@ -371,6 +375,11 @@ risultato 14
 La figura mostra la pila al passo 3:
 
 ![La pila delle chiamate mentre doppio(3) è in esecuzione](../immagini/cap13_pila_chiamate.png)
+
+Dove si trova la pila? Nella figura seguente la memoria del programma è disegnata come una **mappa**: ogni quadretto è un **byte** e ogni riga ne contiene 16. L'indirizzo di un quadretto si legge come nella tabella ASCII del Capitolo 8: si accosta l'intestazione della **riga** (la parte alta, a sinistra) alla cifra della **colonna** (la parte bassa, in alto). Gli indirizzi bassi stanno in alto. Si vedono i quattro segmenti: il codice, con la stringa costante `"risultato %d
+"` (14 byte, compreso il terminatore), i dati statici (vuoti: il programma non ha variabili globali), lo heap e la pila con i tre RDA del passo 3, che occupano i 56 byte calcolati più avanti in «Quanto è grande un RDA». La pila parte dagli indirizzi alti e cresce verso quelli bassi: nella mappa, verso l'alto.
+
+![Mappa della memoria del programma somma_doppi: segmento codice, dati, heap e pila con i tre RDA del passo 3](../immagini/cap13_mappa_segmenti.png)
 
 Questo spiega tre fatti già incontrati:
 
@@ -1146,6 +1155,10 @@ La prima chiamata `conta(5)` porta `giri` a 1 e restituisce 10 + 1 = 11; la seco
 
 Con `-Wshadow` il compilatore segnala la seconda `a`: `declaration of 'a' shadows a previous local`.
 
+La figura mostra dove vivono le variabili in due momenti dell'esecuzione. `totale` e `giri` stanno nel segmento **dati statici**, fuori dalla pila, e ci restano per tutto il programma; `passo` e `doppio` stanno nell'RDA di `conta` e spariscono a ogni ritorno; le due `a` sono due caselle diverse nell'RDA di `main`, e quella del blocco scompare alla fine del blocco.
+
+![Dati statici e pila durante la seconda chiamata conta(2) e alla fine di main](../immagini/cap13_pila_visibilita.png)
+
 ### Errori frequenti
 
 * **Locale non inizializzata:** contiene spazzatura (`int somma;` senza `= 0`); `-Wall` avvisa con `maybe-uninitialized`.
@@ -1192,7 +1205,9 @@ Ogni variabile occupa una zona della memoria, e ogni zona ha un **indirizzo**, c
 
 Un **puntatore** è una variabile che contiene, come valore, **l'indirizzo di un'altra variabile**. Si dice che «punta» a quella variabile.
 
-![Una variabile n e un puntatore p che ne contiene l'indirizzo](../immagini/cap13_puntatore.png)
+![Mappa di memoria: n occupa 4 byte all'indirizzo 0x7FE0, p occupa 8 byte e contiene 0x7FE0](../immagini/cap13_mappa_puntatore.png)
+
+Nella mappa (un quadretto = 1 byte, come nella sezione 13.3) `n` occupa 4 byte a partire dall'indirizzo `0x7FE0`; `p` ne occupa 8 e il suo **valore** è proprio `0x7FE0`, l'indirizzo di `n`. L'etichetta viola su `n` indica la variabile a cui punta `p`. Gli indirizzi sono d'esempio: quelli veri cambiano da un computer all'altro.
 
 ### Dichiarare e usare un puntatore
 
@@ -1331,6 +1346,10 @@ void scambia(int *a, int *b) {
 ```
 
 Il `main` la chiama con gli **indirizzi**: `scambia(&x, &y);`. Il passaggio resta **per valore**: la funzione riceve una **copia dell'indirizzo**, e `a` e `b` sono due variabili locali nell'RDA di `scambia`. Ma una copia di un indirizzo punta allo **stesso posto**: scrivere in `*a` cambia la `x` del `main`. Nella pila (sezione 13.3), gli RDA di `main` e di `scambia` restano separati, e i puntatori di `scambia` puntano dentro l'RDA di `main`. Con il modello della sezione 13.3 l'RDA di `scambia` misura 2 · 8 (i due puntatori) + 4 (`t`) + 8 (indirizzo di ritorno) = 28 byte: è una procedura, quindi non c'è valore di ritorno.
+
+Confrontiamo la pila con quella di `scambia(3, 5)` della sezione 13.2. Gli indirizzi sono d'esempio, abbreviati: `x` sta a `0xA0`, `y` a `0xA4` (nella figura sono scritti in piccolo sotto le due caselle). La chiamata passa quindi `scambia(0xA0, 0xA4)`: `a` e `b` contengono quegli indirizzi e non cambiano mai, mentre `*a` e `*b` sono le caselle `x` e `y` del `main`, che alla fine risultano scambiate.
+
+![La pila durante scambia(0xA0, 0xA4): a e b contengono gli indirizzi di x e y, che vengono scambiate e restano tali dopo il ritorno](../immagini/cap13_pila_scambia_indirizzo.png)
 
 In C il passaggio dei parametri è **sempre per valore**: passando un indirizzo si passa per valore una copia dell'indirizzo. Questa tecnica, che permette alla funzione di accedere direttamente alla variabile del chiamante, si chiama **passaggio per indirizzo**; molti testi la chiamano anche passaggio **per riferimento**. Attenzione: in altri linguaggi, come il C++, esiste un vero passaggio per riferimento, in cui il parametro è un secondo nome (*alias*) della variabile, senza `&` e `*`. In C non c'è: lo si ottiene con i puntatori.
 
@@ -1481,6 +1500,10 @@ warning: function returns address of local variable [-Wreturn-local-addr]
 ```
 
 Al ritorno l'RDA di `indirizzo` sparisce (sezione 13.3), quindi `x` non esiste più: il puntatore indica una zona della pila che sarà riutilizzata. Usarlo ha un comportamento imprevedibile (con MinGW, il programma di prova viene fermato con una violazione di accesso). **Mai** restituire l'indirizzo di una variabile locale.
+
+La figura mostra la pila con `p = indirizzo();` nel `main`: durante la chiamata il valore restituito è `&x`; dopo il ritorno `p` contiene ancora quell'indirizzo, ma l'RDA di `indirizzo` è stato deallocato (barrato) e `x` non esiste più.
+
+![p = indirizzo(): dopo il ritorno p contiene l'indirizzo di x, che è stata deallocata insieme all'RDA](../immagini/cap13_pila_indirizzo_locale.png)
 
 **4. Passare il valore dove serve l'indirizzo o viceversa.** I tipi sbagliati compaiono quasi sempre come avviso: leggere gli avvisi è la difesa migliore.
 
