@@ -7,12 +7,12 @@ Sotto l'asfalto di una strada che porta in città c'è una **spira**: un sensore
 Con quello che sappiamo finora servirebbero 24 variabili:
 
 ```c
-int ore0, ore1, ore2, ore3, /* ... */ ore23;
+int hours0, hours1, hours2, hours3, /* ... */ hours23;
 ```
 
-e 24 `scanf`, una somma con 24 termini scritti a mano, 23 confronti per trovare il massimo. Nessun ciclo può aiutare, perché `ore0`, `ore1`, … sono nomi diversi: non c'è un modo di scrivere «la variabile numero `i`». E se domani i conteggi diventassero uno ogni quarto d'ora, le variabili sarebbero 96.
+e 24 `scanf`, una somma con 24 termini scritti a mano, 23 confronti per trovare il massimo. Nessun ciclo può aiutare, perché `hours0`, `hours1`, … sono nomi diversi: non c'è un modo di scrivere «la variabile numero `i`». E se domani i conteggi diventassero uno ogni quarto d'ora, le variabili sarebbero 96.
 
-Serve un modo per dare **un solo nome** a tutti i 24 valori e scegliere quello che interessa con un **numero**. È l'**array** (o **vettore**): 24 caselle una dopo l'altra, che si chiamano `veicoli[0]`, `veicoli[1]`, …, `veicoli[23]`. Il numero tra parentesi quadre, l'**indice**, può essere una variabile: con un ciclo `for` la stessa istruzione lavora su tutte le caselle.
+Serve un modo per dare **un solo nome** a tutti i 24 valori e scegliere quello che interessa con un **numero**. È l'**array** (o **vettore**): 24 caselle una dopo l'altra, che si chiamano `vehicles[0]`, `vehicles[1]`, …, `vehicles[23]`. Il numero tra parentesi quadre, l'**indice**, può essere una variabile: con un ciclo `for` la stessa istruzione lavora su tutte le caselle.
 
 In questo capitolo vediamo come si dichiara e si inizializza un array, come lo si scorre con un ciclo, gli algoritmi di base (somma, media, massimo, conteggi, ricerca, frequenze), che cosa succede se si esce dai limiti, come si passa un array a una funzione e, per finire, come la ricorsione del Capitolo 13 lavora sugli array. Il sensore del traffico ci accompagna in tutte le sezioni.
 
@@ -37,19 +37,19 @@ In questo capitolo vediamo come si dichiara e si inizializza un array, come lo s
 Un array si dichiara scrivendo il tipo degli elementi, il nome e, tra parentesi quadre, la **dimensione**:
 
 ```c
-int veicoli[24];
+int vehicles[24];
 ```
 
-Si legge: «`veicoli` è un array di 24 `int`». Gli elementi sono `veicoli[0]`, `veicoli[1]`, …, `veicoli[23]`: l'indice del primo è **0** e quello dell'ultimo è **23**, cioè la dimensione meno uno. Nel caso del sensore l'indice coincide con l'ora: `veicoli[0]` conta i veicoli passati dalla mezzanotte all'una, `veicoli[23]` quelli dell'ultima ora.
+Si legge: «`vehicles` è un array di 24 `int`». Gli elementi sono `vehicles[0]`, `vehicles[1]`, …, `vehicles[23]`: l'indice del primo è **0** e quello dell'ultimo è **23**, cioè la dimensione meno uno. Nel caso del sensore l'indice coincide con l'ora: `vehicles[0]` conta i veicoli passati dalla mezzanotte all'una, `vehicles[23]` quelli dell'ultima ora.
 
 Perché si parte da 0? Perché l'indice dice **di quante caselle spostarsi** dall'inizio dell'array: il primo elemento è all'inizio, cioè a distanza 0. Lo vedremo nella figura qui sotto.
 
 La dimensione è un numero fisso, deciso quando si scrive il programma. Si scrive quasi sempre con una costante simbolica (Capitolo 5), così si cambia in un punto solo:
 
 ```c
-#define ORE 24
+#define HOURS 24
 
-int veicoli[ORE];
+int vehicles[HOURS];
 ```
 
 Un elemento si usa **esattamente come una variabile** del suo tipo: si assegna, si stampa, si incrementa, si legge con `scanf`. L'indice può essere una costante, una variabile o un'espressione intera:
@@ -57,23 +57,23 @@ Un elemento si usa **esattamente come una variabile** del suo tipo: si assegna, 
 ```c
 #include <stdio.h>
 
-#define ORE 24
+#define HOURS 24
 
 int main(void) {
-    int veicoli[ORE];
-    int ora;
+    int vehicles[HOURS];
+    int hour;
 
-    veicoli[7] = 920;
-    veicoli[8] = 1150;
-    veicoli[9] = 760;
+    vehicles[7] = 920;
+    vehicles[8] = 1150;
+    vehicles[9] = 760;
 
-    printf("Dalle 7 alle 8: %d veicoli in piu'\n", veicoli[8] - veicoli[7]);
+    printf("Dalle 7 alle 8: %d veicoli in piu'\n", vehicles[8] - vehicles[7]);
 
-    ora = 9;
-    printf("Alle %d: %d veicoli\n", ora, veicoli[ora]);
-    veicoli[ora]++;
-    printf("Dopo la correzione: %d\n", veicoli[ora]);
-    printf("Ora successiva alle 7: %d veicoli\n", veicoli[7 + 1]);
+    hour = 9;
+    printf("Alle %d: %d veicoli\n", hour, vehicles[hour]);
+    vehicles[hour]++;
+    printf("Dopo la correzione: %d\n", vehicles[hour]);
+    printf("Ora successiva alle 7: %d veicoli\n", vehicles[7 + 1]);
     return 0;
 }
 ```
@@ -87,22 +87,22 @@ Ora successiva alle 7: 1150 veicoli
 
 Le altre 21 caselle esistono, ma non le abbiamo assegnate: contengono valori casuali, e il programma non le usa.
 
-Attenzione alle parentesi quadre, che hanno due significati diversi. Nella **dichiarazione** `int veicoli[24];` il numero è la **dimensione**; in un'**istruzione** come `veicoli[9] = 760;` il numero è l'**indice** di un elemento. `veicoli[24]` nella dichiarazione è corretto; in un'istruzione, invece, è un errore, perché l'elemento di indice 24 non esiste (sezione 14.5).
+Attenzione alle parentesi quadre, che hanno due significati diversi. Nella **dichiarazione** `int vehicles[24];` il numero è la **dimensione**; in un'**istruzione** come `vehicles[9] = 760;` il numero è l'**indice** di un elemento. `vehicles[24]` nella dichiarazione è corretto; in un'istruzione, invece, è un errore, perché l'elemento di indice 24 non esiste (sezione 14.5).
 
 ### Un array in memoria
 
 Gli elementi di un array stanno in memoria **uno dopo l'altro**, senza spazi. Ogni `int` occupa 4 byte (Capitolo 8), quindi, se il primo elemento comincia all'indirizzo `0x1000`, il secondo comincia a `0x1004`, il terzo a `0x1008`, e l'elemento di indice `i` a `0x1000 + 4 · i`. Gli indirizzi si scrivono di solito in **esadecimale**: è così che li stampa `printf` con `%p` (sezione 13.3).
 
-![Mappa della RAM a quadretti (un quadretto = 1 byte, una riga = 16 byte, indirizzi esadecimali con la parte alta a sinistra e la cifra bassa in alto): i 24 elementi di veicoli occupano 6 righe intere, da 0x1000 a 0x105F, tra la variabile ora e altri dati](../immagini/cap14_array_memoria.png)
+![Mappa della RAM a quadretti (un quadretto = 1 byte, una riga = 16 byte, indirizzi esadecimali con la parte alta a sinistra e la cifra bassa in alto): i 24 elementi di vehicles occupano 6 righe intere, da 0x1000 a 0x105F, tra la variabile hour e altri dati](../immagini/cap14_array_memoria.png)
 
-Nella figura la RAM è disegnata come una **mappa di memoria**: ogni quadretto è un byte e ogni riga ne contiene 16. L'indirizzo di un quadretto si legge come nella tabella ASCII del Capitolo 8: si accosta l'intestazione della **riga** (la parte alta) alla cifra della **colonna** (la parte bassa). Per esempio `veicoli[5]` comincia nella riga `0x101`, colonna `4`: il suo indirizzo è `0x1014`, e infatti `0x1000 + 4 · 5 = 0x1000 + 0x14 = 0x1014`.
+Nella figura la RAM è disegnata come una **mappa di memoria**: ogni quadretto è un byte e ogni riga ne contiene 16. L'indirizzo di un quadretto si legge come nella tabella ASCII del Capitolo 8: si accosta l'intestazione della **riga** (la parte alta) alla cifra della **colonna** (la parte bassa). Per esempio `vehicles[5]` comincia nella riga `0x101`, colonna `4`: il suo indirizzo è `0x1014`, e infatti `0x1000 + 4 · 5 = 0x1000 + 0x14 = 0x1014`.
 
-Ogni elemento occupa quattro quadretti, quindi una riga contiene quattro `int` e i 24 elementi riempiono esattamente sei righe: 96 byte, da `0x1000` a `0x105F`. L'array è un blocco unico, senza buchi: dopo l'ultimo byte di una riga si prosegue con il primo byte della riga successiva. Ma non è solo: subito prima e subito dopo ci sono altri dati del programma, come la variabile `ora`. Lo ricorderemo nella sezione 14.5, quando vedremo che cosa succede usando un indice fuori dai limiti.
+Ogni elemento occupa quattro quadretti, quindi una riga contiene quattro `int` e i 24 elementi riempiono esattamente sei righe: 96 byte, da `0x1000` a `0x105F`. L'array è un blocco unico, senza buchi: dopo l'ultimo byte di una riga si prosegue con il primo byte della riga successiva. Ma non è solo: subito prima e subito dopo ci sono altri dati del programma, come la variabile `hour`. Lo ricorderemo nella sezione 14.5, quando vedremo che cosa succede usando un indice fuori dai limiti.
 
-È per questo che l'accesso a un elemento è immediato, qualunque sia l'indice: il programma non deve «scorrere» le caselle precedenti, ma calcola subito l'indirizzo con una moltiplicazione e una somma. Ed è per questo che l'indice parte da 0: `veicoli[0]` sta proprio all'indirizzo di partenza, a distanza 0. Gli indirizzi sono gli stessi che abbiamo visto con i puntatori (sezione 13.6): `&veicoli[i]` è l'indirizzo dell'elemento `i`, e si usa con `scanf`:
+È per questo che l'accesso a un elemento è immediato, qualunque sia l'indice: il programma non deve «scorrere» le caselle precedenti, ma calcola subito l'indirizzo con una moltiplicazione e una somma. Ed è per questo che l'indice parte da 0: `vehicles[0]` sta proprio all'indirizzo di partenza, a distanza 0. Gli indirizzi sono gli stessi che abbiamo visto con i puntatori (sezione 13.6): `&vehicles[i]` è l'indirizzo dell'elemento `i`, e si usa con `scanf`:
 
 ```c
-scanf("%d", &veicoli[i]);
+scanf("%d", &vehicles[i]);
 ```
 
 ### Che cosa non si può dichiarare
@@ -111,10 +111,10 @@ Il compilatore rifiuta le dichiarazioni scritte male:
 
 | Dichiarazione | Che cosa succede |
 |---|---|
-| `int ore[24];` | corretta: un array di 24 `int` |
-| `int ore;` | corretta, ma è un solo `int`, non un array |
-| `int ore(24);` | errore: la dimensione va tra parentesi **quadre** |
-| `vettore ore[24];` | errore: `vettore` non è un tipo del C |
+| `int hours[24];` | corretta: un array di 24 `int` |
+| `int hours;` | corretta, ma è un solo `int`, non un array |
+| `int hours(24);` | errore: la dimensione va tra parentesi **quadre** |
+| `vettore hours[24];` | errore: `vettore` non è un tipo del C |
 | `int 24ore[24];` | errore: un nome non può cominciare con una cifra |
 
 La dimensione è un numero **costante**. Il C11 permetterebbe anche `int v[n];` con `n` letto da tastiera (*array a lunghezza variabile*), ma è una caratteristica facoltativa, che non tutti i compilatori offrono, e un `n` troppo grande blocca il programma senza preavviso: **nel corso non si usa**. Quando il numero di dati non si conosce in anticipo, si dichiara un array abbastanza grande e si tiene il conto dei dati usati (sezione 14.3).
@@ -134,7 +134,7 @@ Una stazione meteo registra la temperatura massima di ogni giorno della settiman
 Come una variabile, un array si può inizializzare nella dichiarazione, con un elenco di valori tra graffe:
 
 ```c
-int fasce[4] = {450, 4270, 3950, 3410};
+int bands[4] = {450, 4270, 3950, 3410};
 ```
 
 Valgono tre regole, che conviene vedere tutte insieme:
@@ -147,14 +147,14 @@ Valgono tre regole, che conviene vedere tutte insieme:
 #include <stdio.h>
 
 int main(void) {
-    int completo[5] = {10, 20, 30, 40, 50};
-    int parziale[5] = {9, 5};
-    int zeri[5] = {0};
+    int complete[5] = {10, 20, 30, 40, 50};
+    int partial[5] = {9, 5};
+    int zeros[5] = {0};
     int f[] = {15, 8, 23, 4, 42, 16, 7};
     int i;
 
     for (i = 0; i < 5; i++) {
-        printf("%4d%4d%4d\n", completo[i], parziale[i], zeri[i]);
+        printf("%4d%4d%4d\n", complete[i], partial[i], zeros[i]);
     }
     printf("f ha %zu elementi\n", sizeof f / sizeof f[0]);
     return 0;
@@ -189,19 +189,19 @@ L'operatore `sizeof` (Capitolo 8) applicato a un array dà i byte **dell'intero 
 ```c
 #include <stdio.h>
 
-#define ORE 24
+#define HOURS 24
 
 int main(void) {
-    int veicoli[ORE];
-    double temperature[7];
-    char sigla[3];
+    int vehicles[HOURS];
+    double temperatures[7];
+    char code[3];
 
     printf("veicoli:     %2zu byte, %2zu elementi\n",
-           sizeof veicoli, sizeof veicoli / sizeof veicoli[0]);
+           sizeof vehicles, sizeof vehicles / sizeof vehicles[0]);
     printf("temperature: %2zu byte, %2zu elementi\n",
-           sizeof temperature, sizeof temperature / sizeof temperature[0]);
+           sizeof temperatures, sizeof temperatures / sizeof temperatures[0]);
     printf("sigla:       %2zu byte, %2zu elementi\n",
-           sizeof sigla, sizeof sigla / sizeof sigla[0]);
+           sizeof code, sizeof code / sizeof code[0]);
     return 0;
 }
 ```
@@ -218,15 +218,15 @@ sigla:        3 byte,  3 elementi
 
 Un array non è una variabile come le altre: con l'array **intero** si possono fare pochissime cose. In particolare:
 
-* **non si assegna:** `oggi = ieri;` dà l'errore `assignment to expression with array type`. Per copiare un array si copia un elemento alla volta, con un ciclo:
+* **non si assegna:** `today = yesterday;` dà l'errore `assignment to expression with array type`. Per copiare un array si copia un elemento alla volta, con un ciclo:
 
   ```c
-  for (i = 0; i < ORE; i++) {
-      oggi[i] = ieri[i];
+  for (i = 0; i < HOURS; i++) {
+      today[i] = yesterday[i];
   }
   ```
 
-* **non si confronta:** `oggi == ieri` compila senza avvisi, ma confronta gli **indirizzi** dei due array, non i loro contenuti, e quindi è sempre falso. Per sapere se due array sono uguali si confrontano gli elementi uno a uno (Esercizio 14.4);
+* **non si confronta:** `today == yesterday` compila senza avvisi, ma confronta gli **indirizzi** dei due array, non i loro contenuti, e quindi è sempre falso. Per sapere se due array sono uguali si confrontano gli elementi uno a uno (Esercizio 14.4);
 * **non si legge né si stampa in un colpo:** `printf` e `scanf` non hanno un segnaposto per un array di numeri; serve un ciclo (sezione 14.3).
 
 ### Esercizio 14.2 — Il campionato
@@ -252,24 +252,24 @@ for (i = 0; i < N; i++) {
 
 `i` parte da 0 (il primo indice) e si ferma **prima** di arrivare a `N`, cioè all'ultimo indice valido `N − 1`. Il confronto è `<`, non `<=`: con `i <= N` l'ultimo giro userebbe `v[N]`, che non esiste (sezione 14.5).
 
-Ecco il programma del sensore che legge i conteggi e li stampa incolonnati. Per provarlo senza scrivere ogni volta 24 numeri, la costante `ORE` è abbassata a 6: è uno dei vantaggi della costante simbolica, che si cambia in un punto solo e il programma resta corretto.
+Ecco il programma del sensore che legge i conteggi e li stampa incolonnati. Per provarlo senza scrivere ogni volta 24 numeri, la costante `HOURS` è abbassata a 6: è uno dei vantaggi della costante simbolica, che si cambia in un punto solo e il programma resta corretto.
 
 ```c
 #include <stdio.h>
 
-#define ORE 6      /* 24 nel programma vero; 6 per provarlo */
+#define HOURS 6      /* 24 nel programma vero; 6 per provarlo */
 
 int main(void) {
-    int veicoli[ORE];
+    int vehicles[HOURS];
     int i;
 
-    for (i = 0; i < ORE; i++) {
-        scanf("%d", &veicoli[i]);
+    for (i = 0; i < HOURS; i++) {
+        scanf("%d", &vehicles[i]);
     }
 
     printf("Ora   Veicoli\n");
-    for (i = 0; i < ORE; i++) {
-        printf("%2d:00 %7d\n", i, veicoli[i]);
+    for (i = 0; i < HOURS; i++) {
+        printf("%2d:00 %7d\n", i, vehicles[i]);
     }
     return 0;
 }
@@ -325,21 +325,21 @@ Spesso non si sa quanti dati arriveranno. Il sensore portatile che il comune pre
 #define MAX 100    /* capacita': al massimo 100 conteggi */
 
 int main(void) {
-    int conteggi[MAX];
+    int counts[MAX];
     int n = 0;     /* dimensione logica: quanti conteggi sono stati letti */
-    int dato, i;
+    int item, i;
 
-    scanf("%d", &dato);
-    while (dato != -1 && n < MAX) {
-        conteggi[n] = dato;
+    scanf("%d", &item);
+    while (item != -1 && n < MAX) {
+        counts[n] = item;
         n++;
-        scanf("%d", &dato);
+        scanf("%d", &item);
     }
 
     printf("Conteggi ricevuti: %d\n", n);
     printf("Dall'ultimo al primo:");
     for (i = n - 1; i >= 0; i--) {
-        printf(" %d", conteggi[i]);
+        printf(" %d", counts[i]);
     }
     printf("\n");
     return 0;
@@ -417,29 +417,29 @@ Il programma che segue lavora sui 24 conteggi di una giornata, scritti nell'iniz
 ```c
 #include <stdio.h>
 
-#define ORE 24
-#define SOGLIA 900   /* veicoli all'ora oltre i quali la strada e' congestionata */
+#define HOURS 24
+#define THRESHOLD 900   /* veicoli all'ora oltre i quali la strada e' congestionata */
 
 int main(void) {
-    int veicoli[ORE] = {120, 80, 55, 40, 45, 110, 380, 920, 1150, 760, 540, 520,
+    int vehicles[HOURS] = {120, 80, 55, 40, 45, 110, 380, 920, 1150, 760, 540, 520,
                         610, 580, 530, 560, 690, 980, 1210, 870, 520, 380, 260, 170};
-    int i, totale = 0, punta = 0, congestionate = 0;
+    int i, total = 0, peak = 0, congested = 0;
 
-    for (i = 0; i < ORE; i++)
-        totale += veicoli[i];
+    for (i = 0; i < HOURS; i++)
+        total += vehicles[i];
 
-    for (i = 1; i < ORE; i++)
-        if (veicoli[i] > veicoli[punta])
-            punta = i;
+    for (i = 1; i < HOURS; i++)
+        if (vehicles[i] > vehicles[peak])
+            peak = i;
 
-    for (i = 0; i < ORE; i++)
-        if (veicoli[i] > SOGLIA)
-            congestionate++;
+    for (i = 0; i < HOURS; i++)
+        if (vehicles[i] > THRESHOLD)
+            congested++;
 
-    printf("Totale della giornata: %d veicoli\n", totale);
-    printf("Media oraria: %.2f veicoli\n", (double) totale / ORE);
-    printf("Ora di punta: %d:00 (%d veicoli)\n", punta, veicoli[punta]);
-    printf("Ore congestionate: %d\n", congestionate);
+    printf("Totale della giornata: %d veicoli\n", total);
+    printf("Media oraria: %.2f veicoli\n", (double) total / HOURS);
+    printf("Ora di punta: %d:00 (%d veicoli)\n", peak, vehicles[peak]);
+    printf("Ore congestionate: %d\n", congested);
     return 0;
 }
 ```
@@ -453,9 +453,9 @@ Ore congestionate: 4
 
 Vediamo i tre schemi uno alla volta.
 
-* **Somma (accumulatore).** `totale` parte da 0 e a ogni giro aggiunge un elemento: è l'accumulatore del Capitolo 11, applicato agli elementi dell'array. La **media** si calcola dopo il ciclo, con la conversione a `double` per non perdere i decimali (Capitolo 8).
-* **Massimo e sua posizione.** Non ci basta sapere *quanti* veicoli ci sono stati nell'ora peggiore: vogliamo sapere *quale* ora era. Per questo `punta` non è il valore massimo ma il suo **indice**: il valore si ritrova come `veicoli[punta]`. Si parte dall'ipotesi che il massimo sia il primo elemento (`punta = 0`) e il ciclo controlla gli altri, da 1 in poi. Con `>` vince la **prima** ora con il valore massimo; con `>=` vincerebbe l'ultima.
-* **Conteggio con condizione.** `congestionate` parte da 0 e aumenta di 1 solo quando l'elemento soddisfa la condizione. Lo stesso schema conta quante volte compare un valore (`if (veicoli[i] == x)`), quanti elementi sono pari, quanti sono minori di una soglia.
+* **Somma (accumulatore).** `total` parte da 0 e a ogni giro aggiunge un elemento: è l'accumulatore del Capitolo 11, applicato agli elementi dell'array. La **media** si calcola dopo il ciclo, con la conversione a `double` per non perdere i decimali (Capitolo 8).
+* **Massimo e sua posizione.** Non ci basta sapere *quanti* veicoli ci sono stati nell'ora peggiore: vogliamo sapere *quale* ora era. Per questo `peak` non è il valore massimo ma il suo **indice**: il valore si ritrova come `vehicles[peak]`. Si parte dall'ipotesi che il massimo sia il primo elemento (`peak = 0`) e il ciclo controlla gli altri, da 1 in poi. Con `>` vince la **prima** ora con il valore massimo; con `>=` vincerebbe l'ultima.
+* **Conteggio con condizione.** `congested` parte da 0 e aumenta di 1 solo quando l'elemento soddisfa la condizione. Lo stesso schema conta quante volte compare un valore (`if (vehicles[i] == x)`), quanti elementi sono pari, quanti sono minori di una soglia.
 
 I tre cicli si potrebbero fondere in uno solo; li abbiamo tenuti separati perché ognuno si legge da sé. Nella sezione 14.6 diventeranno tre funzioni.
 
@@ -464,10 +464,10 @@ I tre cicli si potrebbero fondere in uno solo; li abbiamo tenuti separati perch�
 Un errore frequente è inizializzare il massimo (o il minimo) con un valore fisso, come `0`:
 
 ```c
-int massimo = 0;
+int maximum = 0;
 for (i = 0; i < N; i++)
-    if (t[i] > massimo)
-        massimo = t[i];
+    if (t[i] > maximum)
+        maximum = t[i];
 ```
 
 Sembra funzionare finché i dati sono positivi. Ma con le temperature minime di una settimana di gennaio a Bolzano, `{-3, -7, -1, -4, -6, -2, -5}`, nessun elemento è maggiore di 0 e il programma risponde che la massima è 0 gradi: un valore **che nell'array non c'è**. Allo stesso modo, un minimo che parte da 0 sbaglia con dati tutti positivi. La regola è semplice: il massimo e il minimo partono **dal primo elemento** dell'array, che è sicuramente un candidato valido.
@@ -477,16 +477,16 @@ Sembra funzionare finché i dati sono positivi. Ma con le temperature minime di 
 Domande come «tutte le ore hanno avuto almeno un veicolo?» o «i conteggi del mattino sono crescenti?» chiedono se una proprietà vale per **tutti** gli elementi. Basta **un** controesempio per rispondere di no, quindi si usa un flag (sezione 11.5) che parte da «sì» e diventa «no» appena si trova un elemento che non va bene:
 
 ```c
-int crescente = 1;   /* ipotesi: e' crescente */
+int increasing = 1;   /* ipotesi: e' crescente */
 i = 1;
-while (i < N && crescente) {
+while (i < N && increasing) {
     if (v[i] <= v[i - 1])
-        crescente = 0;    /* trovato un controesempio */
+        increasing = 0;    /* trovato un controesempio */
     i++;
 }
 ```
 
-Il ciclo parte da `i = 1` perché confronta ogni elemento con il **precedente**, `v[i - 1]`: partendo da 0 si userebbe `v[-1]`, che non esiste. La condizione `&& crescente` ferma il ciclo appena il flag diventa 0, senza controllare il resto. Il caso limite è l'array di un solo elemento: il ciclo non fa nessun giro e la risposta è «crescente», come deve essere.
+Il ciclo parte da `i = 1` perché confronta ogni elemento con il **precedente**, `v[i - 1]`: partendo da 0 si userebbe `v[-1]`, che non esiste. La condizione `&& increasing` ferma il ciclo appena il flag diventa 0, senza controllare il resto. Il caso limite è l'array di un solo elemento: il ciclo non fa nessun giro e la risposta è «crescente», come deve essere.
 
 ### La ricerca lineare
 
@@ -495,22 +495,22 @@ Il ciclo parte da `i = 1` perché confronta ogni elemento con il **precedente**,
 ```c
 #include <stdio.h>
 
-#define ORE 24
+#define HOURS 24
 
 int main(void) {
-    int veicoli[ORE] = {120, 80, 55, 40, 45, 110, 380, 920, 1150, 760, 540, 520,
+    int vehicles[HOURS] = {120, 80, 55, 40, 45, 110, 380, 920, 1150, 760, 540, 520,
                         610, 580, 530, 560, 690, 980, 1210, 870, 520, 380, 260, 170};
-    int cercato, i;
+    int target, i;
 
-    scanf("%d", &cercato);
+    scanf("%d", &target);
     i = 0;
-    while (i < ORE && veicoli[i] != cercato)
+    while (i < HOURS && vehicles[i] != target)
         i++;
 
-    if (i < ORE)
-        printf("%d veicoli alle %d:00\n", cercato, i);
+    if (i < HOURS)
+        printf("%d veicoli alle %d:00\n", target, i);
     else
-        printf("Nessuna ora con %d veicoli\n", cercato);
+        printf("Nessuna ora con %d veicoli\n", target);
     return 0;
 }
 ```
@@ -522,7 +522,7 @@ OUTPUT
 520 veicoli alle 11:00
 ```
 
-Il ciclo si ferma per uno di due motivi, e dopo il ciclo bisogna capire quale: se `i < ORE` il valore è stato trovato in posizione `i`, altrimenti l'array è finito senza trovarlo. Le due condizioni del `while` vanno in quest'ordine: grazie alla valutazione **in cortocircuito** di `&&` (Capitolo 9), quando `i` arriva a `ORE` il controllo `veicoli[i] != cercato` non viene eseguito, e quindi non si legge l'elemento inesistente `veicoli[24]`.
+Il ciclo si ferma per uno di due motivi, e dopo il ciclo bisogna capire quale: se `i < HOURS` il valore è stato trovato in posizione `i`, altrimenti l'array è finito senza trovarlo. Le due condizioni del `while` vanno in quest'ordine: grazie alla valutazione **in cortocircuito** di `&&` (Capitolo 9), quando `i` arriva a `HOURS` il controllo `vehicles[i] != target` non viene eseguito, e quindi non si legge l'elemento inesistente `vehicles[24]`.
 
 Il valore 520 compare due volte, alle 11 e alle 20: la ricerca trova la **prima** posizione. Con 1000 il programma stampa `Nessuna ora con 1000 veicoli`. Questa ricerca si dice **lineare** perché nel caso peggiore controlla tutti gli elementi, uno dopo l'altro. Se l'array è ordinato esistono metodi molto più veloci, che vedremo nel Capitolo 17.
 
@@ -535,20 +535,20 @@ Il Capitolo 12 ha lasciato una domanda in sospeso: `rand() % 6 + 1` produce davv
 #include <stdlib.h>
 #include <time.h>
 
-#define LANCI 6000
+#define ROLLS 6000
 
 int main(void) {
-    int conta[7] = {0};   /* usiamo le posizioni da 1 a 6; conta[0] resta inutilizzato */
-    int i, faccia;
+    int count[7] = {0};   /* usiamo le posizioni da 1 a 6; conta[0] resta inutilizzato */
+    int i, face;
 
     srand(time(NULL));
-    for (i = 0; i < LANCI; i++) {
-        faccia = rand() % 6 + 1;
-        conta[faccia]++;
+    for (i = 0; i < ROLLS; i++) {
+        face = rand() % 6 + 1;
+        count[face]++;
     }
 
-    for (faccia = 1; faccia <= 6; faccia++)
-        printf("Faccia %d: %4d volte\n", faccia, conta[faccia]);
+    for (face = 1; face <= 6; face++)
+        printf("Faccia %d: %4d volte\n", face, count[face]);
     return 0;
 }
 ```
@@ -564,17 +564,17 @@ Faccia 5:  993 volte
 Faccia 6: 1038 volte
 ```
 
-L'istruzione chiave è `conta[faccia]++`: **il valore uscito diventa l'indice** del contatore da incrementare. Non serve nessun `if` o `switch` per scegliere quale contatore aumentare. Le facce vanno da 1 a 6, quindi l'array ha 7 elementi e il primo non si usa: è più chiaro di `conta[faccia - 1]++`, che userebbe 6 elementi al prezzo di un `- 1` da ricordare ovunque. L'azzeramento iniziale `= {0}` è indispensabile: un contatore deve partire da zero.
+L'istruzione chiave è `count[face]++`: **il valore uscito diventa l'indice** del contatore da incrementare. Non serve nessun `if` o `switch` per scegliere quale contatore aumentare. Le facce vanno da 1 a 6, quindi l'array ha 7 elementi e il primo non si usa: è più chiaro di `count[face - 1]++`, che userebbe 6 elementi al prezzo di un `- 1` da ricordare ovunque. L'azzeramento iniziale `= {0}` è indispensabile: un contatore deve partire da zero.
 
-Lo stesso schema funziona ogni volta che i valori da contare sono interi piccoli, o si possono trasformare in interi piccoli. Il comune, per esempio, vuole il traffico per **fascia oraria** di sei ore: notte (0–5), mattina (6–11), pomeriggio (12–17), sera (18–23). La fascia di un'ora è `ora / 6`, la divisione intera del Capitolo 9, e qui al contatore si somma il numero di veicoli invece di 1:
+Lo stesso schema funziona ogni volta che i valori da contare sono interi piccoli, o si possono trasformare in interi piccoli. Il comune, per esempio, vuole il traffico per **fascia oraria** di sei ore: notte (0–5), mattina (6–11), pomeriggio (12–17), sera (18–23). La fascia di un'ora è `hour / 6`, la divisione intera del Capitolo 9, e qui al contatore si somma il numero di veicoli invece di 1:
 
 ```c
-int fasce[4] = {0};
-for (i = 0; i < ORE; i++)
-    fasce[i / 6] += veicoli[i];
+int bands[4] = {0};
+for (i = 0; i < HOURS; i++)
+    bands[i / 6] += vehicles[i];
 ```
 
-Con i dati della giornata, `fasce` contiene `{450, 4270, 3950, 3410}`: la mattina è la fascia più trafficata.
+Con i dati della giornata, `bands` contiene `{450, 4270, 3950, 3410}`: la mattina è la fascia più trafficata.
 
 ### Esercizio 14.4 — Gli ordini del negozio online
 
@@ -584,13 +584,13 @@ Un piccolo negozio online registra il numero di ordini ricevuti in ognuno dei 30
 2. Conta i giorni sotto la media: perché questo conteggio richiede **due** cicli, e quindi l'array?
 3. Il negozio vuole sapere se in qualche giorno non è arrivato nessun ordine, e quale fu il primo: che schema usi? Come si accorge il programma che quel giorno non c'è?
 4. Gli ordini di un giorno vanno da 0 a 20: costruisci il vettore delle frequenze (quanti giorni con 0 ordini, quanti con 1, …). Quanti elementi deve avere? Che cosa succede se un giorno arrivano 25 ordini?
-5. Il negozio ha anche i dati di ottobre: come verifichi se i due mesi hanno avuto **esattamente** gli stessi ordini giorno per giorno? Perché non basta `ottobre == novembre`?
+5. Il negozio ha anche i dati di ottobre: come verifichi se i due mesi hanno avuto **esattamente** gli stessi ordini giorno per giorno? Perché non basta `october == november`?
 
 ## 14.5 Fuori dai limiti
 
 ### Il C non controlla gli indici
 
-Che cosa succede se si scrive `veicoli[24]` in un array di 24 elementi? In molti linguaggi il programma si ferma con un messaggio di errore. In C, invece, **nessuno controlla**: il programma calcola l'indirizzo `inizio + 4 · 24` e legge o scrive lì, come se l'elemento esistesse. Ma quell'indirizzo è **fuori** dall'array, e appartiene a qualcos'altro: un'altra variabile, i dati della pila, una zona proibita. Il comportamento è **indefinito**:
+Che cosa succede se si scrive `vehicles[24]` in un array di 24 elementi? In molti linguaggi il programma si ferma con un messaggio di errore. In C, invece, **nessuno controlla**: il programma calcola l'indirizzo `start + 4 · 24` e legge o scrive lì, come se l'elemento esistesse. Ma quell'indirizzo è **fuori** dall'array, e appartiene a qualcos'altro: un'altra variabile, i dati della pila, una zona proibita. Il comportamento è **indefinito**:
 
 * a volte il programma stampa un valore senza senso e prosegue;
 * a volte modifica un'altra variabile, e l'errore si manifesta molto più avanti, in un punto che non c'entra niente;
@@ -626,7 +626,7 @@ La conclusione è che **non si può contare sul compilatore**: il controllo degl
 2. **Indici da 1 a N**, come si conta nella vita di tutti i giorni: `for (i = 1; i <= N; i++)` salta il primo elemento e usa `v[N]`, che non esiste.
 3. **Capacità non controllata:** si leggono i dati in un array di capacità `MAX` senza la condizione `n < MAX` (sezione 14.3), oppure si legge `n` da tastiera senza controllare che sia al più `MAX`.
 4. **Indice calcolato che diventa negativo:** `v[i - 1]` con `i = 0` (sezione 14.4: il ciclo che confronta con il precedente parte da 1).
-5. **Vettore delle frequenze troppo piccolo:** `int conta[6]` per le facce da 1 a 6 non ha la casella `conta[6]`; un valore inatteso, come 25 ordini in un giorno in cui ne erano previsti al massimo 20, finisce fuori dall'array.
+5. **Vettore delle frequenze troppo piccolo:** `int count[6]` per le facce da 1 a 6 non ha la casella `count[6]`; un valore inatteso, come 25 ordini in un giorno in cui ne erano previsti al massimo 20, finisce fuori dall'array.
 6. **`sizeof` su un parametro:** dentro una funzione `sizeof v / sizeof v[0]` non dà il numero di elementi (sezione 14.6).
 
 ### Casi limite da provare sempre
@@ -644,27 +644,27 @@ Un programma che lavora su un array va provato almeno con:
 Una palestra registra gli ingressi di ogni giorno della settimana. Ognuno dei frammenti seguenti contiene **un** errore di indice. Per ciascuno, trova l'errore, spiega che cosa succede quando il programma viene eseguito e correggilo.
 
 ```c
-int ingressi[7];
+int entries[7];
 for (i = 1; i <= 7; i++)
-    scanf("%d", &ingressi[i]);
+    scanf("%d", &entries[i]);
 ```
 
 ```c
-int max = ingressi[0];
+int max = entries[0];
 for (i = 0; i < 7; i++)
-    if (ingressi[i + 1] > max)
-        max = ingressi[i + 1];
+    if (entries[i + 1] > max)
+        max = entries[i + 1];
 ```
 
 ```c
-int fasce[3] = {0};     /* meno di 50, da 50 a 99, da 100 in su */
+int bands[3] = {0};     /* meno di 50, da 50 a 99, da 100 in su */
 for (i = 0; i < 7; i++)
-    fasce[ingressi[i] / 50]++;
+    bands[entries[i] / 50]++;
 ```
 
 ```c
 for (i = 7; i >= 0; i--)
-    printf("%d ", ingressi[i]);
+    printf("%d ", entries[i]);
 ```
 
 Per il terzo frammento: con quali dati funziona, e con quali no? Che cosa si deve controllare prima di usare un valore come indice?
@@ -678,27 +678,27 @@ Il programma del traffico della sezione 14.4 ha tre cicli che fanno tre cose div
 ```c
 #include <stdio.h>
 
-#define ORE 24
-#define SOGLIA 900
+#define HOURS 24
+#define THRESHOLD 900
 
-void stampa(int v[], int n);
-int totale(int v[], int n);
-int posizione_massimo(int v[], int n);
-int conta_sopra(int v[], int n, int soglia);
+void print_array(int v[], int n);
+int total(int v[], int n);
+int max_index(int v[], int n);
+int count_above(int v[], int n, int threshold);
 
 int main(void) {
-    int veicoli[ORE] = {120, 80, 55, 40, 45, 110, 380, 920, 1150, 760, 540, 520,
+    int vehicles[HOURS] = {120, 80, 55, 40, 45, 110, 380, 920, 1150, 760, 540, 520,
                         610, 580, 530, 560, 690, 980, 1210, 870, 520, 380, 260, 170};
-    int punta = posizione_massimo(veicoli, ORE);
+    int peak = max_index(vehicles, HOURS);
 
-    stampa(veicoli, 8);
-    printf("Totale: %d\n", totale(veicoli, ORE));
-    printf("Ora di punta: %d:00\n", punta);
-    printf("Ore congestionate: %d\n", conta_sopra(veicoli, ORE, SOGLIA));
+    print_array(vehicles, 8);
+    printf("Totale: %d\n", total(vehicles, HOURS));
+    printf("Ora di punta: %d:00\n", peak);
+    printf("Ore congestionate: %d\n", count_above(vehicles, HOURS, THRESHOLD));
     return 0;
 }
 
-void stampa(int v[], int n) {
+void print_array(int v[], int n) {
     int i;
 
     for (i = 0; i < n; i++)
@@ -706,7 +706,7 @@ void stampa(int v[], int n) {
     printf("\n");
 }
 
-int totale(int v[], int n) {
+int total(int v[], int n) {
     int i, s = 0;
 
     for (i = 0; i < n; i++)
@@ -714,7 +714,7 @@ int totale(int v[], int n) {
     return s;
 }
 
-int posizione_massimo(int v[], int n) {
+int max_index(int v[], int n) {
     int i, pos = 0;
 
     for (i = 1; i < n; i++)
@@ -723,13 +723,13 @@ int posizione_massimo(int v[], int n) {
     return pos;
 }
 
-int conta_sopra(int v[], int n, int soglia) {
-    int i, conta = 0;
+int count_above(int v[], int n, int threshold) {
+    int i, count = 0;
 
     for (i = 0; i < n; i++)
-        if (v[i] > soglia)
-            conta++;
-    return conta;
+        if (v[i] > threshold)
+            count++;
+    return count;
 }
 ```
 
@@ -740,18 +740,18 @@ Ora di punta: 18:00
 Ore congestionate: 4
 ```
 
-Nella **chiamata** si scrive solo il nome dell'array, senza parentesi quadre: `totale(veicoli, ORE)`. Scrivere `totale(veicoli[ORE], ORE)` sarebbe un errore doppio: `veicoli[ORE]` è un singolo `int` (per di più fuori dai limiti), non l'array.
+Nella **chiamata** si scrive solo il nome dell'array, senza parentesi quadre: `total(vehicles, HOURS)`. Scrivere `total(vehicles[HOURS], HOURS)` sarebbe un errore doppio: `vehicles[HOURS]` è un singolo `int` (per di più fuori dai limiti), non l'array.
 
-Il parametro `n` rende le funzioni **generali**: `stampa(veicoli, 8)` stampa solo le prime 8 ore, e le stesse funzioni vanno bene per un array di 7 temperature o di 100 conteggi, qualunque sia la sua capacità. Con un array riempito in parte (sezione 14.3) si passa la dimensione **logica** `n`, non `MAX`.
+Il parametro `n` rende le funzioni **generali**: `print_array(vehicles, 8)` stampa solo le prime 8 ore, e le stesse funzioni vanno bene per un array di 7 temperature o di 100 conteggi, qualunque sia la sua capacità. Con un array riempito in parte (sezione 14.3) si passa la dimensione **logica** `n`, non `MAX`.
 
 ### L'array passa per indirizzo
 
-Nel Capitolo 13 abbiamo visto che in C gli argomenti passano **per valore**: la funzione riceve una copia, e modificarla non cambia l'originale. Con gli array succede qualcosa di diverso. Quando si scrive `totale(veicoli, ORE)`, il nome dell'array, usato da solo, vale l'**indirizzo del suo primo elemento**, `&veicoli[0]`: la funzione riceve quell'indirizzo (per valore, come sempre), non una copia dei 24 elementi. Il parametro `int v[]` è in realtà un puntatore, e `v[i]` raggiunge l'elemento `i` **dell'array del chiamante**.
+Nel Capitolo 13 abbiamo visto che in C gli argomenti passano **per valore**: la funzione riceve una copia, e modificarla non cambia l'originale. Con gli array succede qualcosa di diverso. Quando si scrive `total(vehicles, HOURS)`, il nome dell'array, usato da solo, vale l'**indirizzo del suo primo elemento**, `&vehicles[0]`: la funzione riceve quell'indirizzo (per valore, come sempre), non una copia dei 24 elementi. Il parametro `int v[]` è in realtà un puntatore, e `v[i]` raggiunge l'elemento `i` **dell'array del chiamante**.
 
 Le conseguenze sono due.
 
 * **Costa poco.** Nell'RDA della funzione (sezione 13.3) il parametro `v` occupa 8 byte, quelli di un indirizzo, anche se l'array ha migliaia di elementi.
-* **La funzione può modificare l'array del chiamante.** Con un `int` serviva il passaggio per indirizzo esplicito, `scambia(&a, &b)` (sezione 13.7); con un array è automatico.
+* **La funzione può modificare l'array del chiamante.** Con un `int` serviva il passaggio per indirizzo esplicito, `swap(&a, &b)` (sezione 13.7); con un array è automatico.
 
 Completiamo la tabella dei modi di comunicazione della sezione 13.7:
 
@@ -766,7 +766,7 @@ Completiamo la tabella dei modi di comunicazione della sezione 13.7:
 Proprio perché il parametro è un indirizzo, dentro la funzione **non si può** ricavare il numero di elementi con `sizeof`:
 
 ```c
-int totale(int v[]) {
+int total(int v[]) {
     int i, s = 0;
     int n = sizeof v / sizeof v[0];    /* SBAGLIATO */
 
@@ -784,33 +784,33 @@ warning: 'sizeof' on array function parameter 'v' will return size of 'int *' [-
 
 È il motivo per cui la dimensione si passa **sempre** in un parametro a parte.
 
-> 📘 **Approfondimento — `const` per gli array di sola lettura.** Le funzioni `stampa`, `totale`, `posizione_massimo` e `conta_sopra` leggono l'array ma non lo modificano. Lo si può dichiarare scrivendo `const` davanti al tipo: `int totale(const int v[], int n)`. Se per sbaglio il corpo contiene un'assegnazione come `v[i] = 0;`, il compilatore la rifiuta con l'errore `assignment of read-only location '*v'`. Chi legge il prototipo sa subito che la funzione non tocca i dati. Nel corso non è obbligatorio, e negli esempi lo omettiamo per tenere le intestazioni più semplici.
+> 📘 **Approfondimento — `const` per gli array di sola lettura.** Le funzioni `print_array`, `total`, `max_index` e `count_above` leggono l'array ma non lo modificano. Lo si può dichiarare scrivendo `const` davanti al tipo: `int total(const int v[], int n)`. Se per sbaglio il corpo contiene un'assegnazione come `v[i] = 0;`, il compilatore la rifiuta con l'errore `assignment of read-only location '*v'`. Chi legge il prototipo sa subito che la funzione non tocca i dati. Nel corso non è obbligatorio, e negli esempi lo omettiamo per tenere le intestazioni più semplici.
 
 ### Funzioni che modificano un array
 
-Poiché la funzione lavora sull'array del chiamante, può cambiarne gli elementi **sul posto**, senza un secondo array. Ecco due operazioni tipiche: **invertire** l'ordine degli elementi e **ruotarli** di una posizione verso sinistra (il primo diventa l'ultimo). L'inversione scambia il primo con l'ultimo, il secondo con il penultimo, e così via fino a metà; per scambiare due elementi riusiamo `scambia` della sezione 13.7, a cui passiamo gli indirizzi di due elementi.
+Poiché la funzione lavora sull'array del chiamante, può cambiarne gli elementi **sul posto**, senza un secondo array. Ecco due operazioni tipiche: **invertire** l'ordine degli elementi e **ruotarli** di una posizione verso sinistra (il primo diventa l'ultimo). L'inversione scambia il primo con l'ultimo, il secondo con il penultimo, e così via fino a metà; per scambiare due elementi riusiamo `swap` della sezione 13.7, a cui passiamo gli indirizzi di due elementi.
 
 ```c
 #include <stdio.h>
 
-void stampa(int v[], int n);
-void scambia(int *a, int *b);
-void inverti(int v[], int n);
-void ruota_sinistra(int v[], int n);
+void print_array(int v[], int n);
+void swap(int *a, int *b);
+void reverse(int v[], int n);
+void rotate_left(int v[], int n);
 
 int main(void) {
     int v[] = {1, 2, 3, 4, 5, 6, 7};
     int n = sizeof v / sizeof v[0];
 
-    stampa(v, n);
-    inverti(v, n);
-    stampa(v, n);
-    ruota_sinistra(v, n);
-    stampa(v, n);
+    print_array(v, n);
+    reverse(v, n);
+    print_array(v, n);
+    rotate_left(v, n);
+    print_array(v, n);
     return 0;
 }
 
-void stampa(int v[], int n) {
+void print_array(int v[], int n) {
     int i;
 
     for (i = 0; i < n; i++)
@@ -818,26 +818,26 @@ void stampa(int v[], int n) {
     printf("\n");
 }
 
-void scambia(int *a, int *b) {
+void swap(int *a, int *b) {
     int t = *a;
 
     *a = *b;
     *b = t;
 }
 
-void inverti(int v[], int n) {
+void reverse(int v[], int n) {
     int i;
 
     for (i = 0; i < n / 2; i++)
-        scambia(&v[i], &v[n - 1 - i]);
+        swap(&v[i], &v[n - 1 - i]);
 }
 
-void ruota_sinistra(int v[], int n) {
-    int i, primo = v[0];
+void rotate_left(int v[], int n) {
+    int i, first = v[0];
 
     for (i = 0; i < n - 1; i++)
         v[i] = v[i + 1];
-    v[n - 1] = primo;
+    v[n - 1] = first;
 }
 ```
 
@@ -849,31 +849,31 @@ void ruota_sinistra(int v[], int n) {
 
 Nel `main`, dove `v` è dichiarato come array, `sizeof v / sizeof v[0]` funziona e dà 7. Due dettagli negli algoritmi:
 
-* `inverti` si ferma a **metà** (`i < n / 2`): proseguendo fino alla fine, ogni coppia verrebbe scambiata due volte e l'array tornerebbe com'era. Con `n` dispari l'elemento centrale resta al suo posto. L'elemento che fa coppia con `v[i]` è `v[n - 1 - i]`: per `i = 0` è l'ultimo, `v[n - 1]`.
-* `ruota_sinistra` salva il primo elemento **prima** del ciclo, perché il primo spostamento lo sovrascrive; ogni elemento prende il valore del successivo, e alla fine il primo va in fondo. Per ruotare di `r` posizioni si può ripetere la rotazione `r` volte.
+* `reverse` si ferma a **metà** (`i < n / 2`): proseguendo fino alla fine, ogni coppia verrebbe scambiata due volte e l'array tornerebbe com'era. Con `n` dispari l'elemento centrale resta al suo posto. L'elemento che fa coppia con `v[i]` è `v[n - 1 - i]`: per `i = 0` è l'ultimo, `v[n - 1]`.
+* `rotate_left` salva il primo elemento **prima** del ciclo, perché il primo spostamento lo sovrascrive; ogni elemento prende il valore del successivo, e alla fine il primo va in fondo. Per ruotare di `r` posizioni si può ripetere la rotazione `r` volte.
 
 ### Un array come risultato
 
 Una funzione **non può restituire un array**: `return` restituisce un solo valore, e un array non è un valore che si possa copiare (sezione 14.2). Quando il risultato è un array, il chiamante prepara un array vuoto e lo passa alla funzione, che lo riempie. Per esempio, la differenza ora per ora tra oggi e ieri:
 
 ```c
-void differenza(int oggi[], int ieri[], int diff[], int n) {
+void difference(int today[], int yesterday[], int diff[], int n) {
     int i;
 
     for (i = 0; i < n; i++)
-        diff[i] = oggi[i] - ieri[i];
+        diff[i] = today[i] - yesterday[i];
 }
 ```
 
-Nel `main`: `int diff[ORE];` e poi `differenza(oggi, ieri, diff, ORE);`. I primi due array sono dati **in ingresso**, il terzo è **in uscita**, esattamente come i parametri puntatore della sezione 13.7. Il nome del parametro lo dice; con `const` sui primi due lo direbbe anche il prototipo.
+Nel `main`: `int diff[HOURS];` e poi `difference(today, yesterday, diff, HOURS);`. I primi due array sono dati **in ingresso**, il terzo è **in uscita**, esattamente come i parametri puntatore della sezione 13.7. Il nome del parametro lo dice; con `const` sui primi due lo direbbe anche il prototipo.
 
 ### Esercizio 14.6 — I prestiti della biblioteca
 
 La biblioteca della scuola registra i prestiti di ogni giorno di apertura, al più 200 giorni l'anno.
 
-1. Scrivi le funzioni `int leggi(int v[], int max)`, che legge i prestiti fino a `-1` e restituisce quanti ne ha letti, `double media(int v[], int n)` e `int giorni_sopra(int v[], int n, double valore)`. Che cosa deve fare `media` se `n` vale 0?
-2. Perché `leggi` riceve la capacità `max`, mentre `media` riceve la dimensione logica `n`?
-3. Scrivi `void azzera_sotto(int v[], int n, int minimo)`, che sostituisce con 0 i giorni con meno di `minimo` prestiti (giorni da non considerare). Dopo la chiamata, il `main` vede gli array cambiati? Perché, mentre una funzione che riceve un `int` non può cambiarlo?
+1. Scrivi le funzioni `int read(int v[], int max)`, che legge i prestiti fino a `-1` e restituisce quanti ne ha letti, `double mean(int v[], int n)` e `int days_above(int v[], int n, double value)`. Che cosa deve fare `mean` se `n` vale 0?
+2. Perché `read` riceve la capacità `max`, mentre `mean` riceve la dimensione logica `n`?
+3. Scrivi `void reset_below(int v[], int n, int minimum)`, che sostituisce con 0 i giorni con meno di `minimum` prestiti (giorni da non considerare). Dopo la chiamata, il `main` vede gli array cambiati? Perché, mentre una funzione che riceve un `int` non può cambiarlo?
 4. Che cosa stampa questo programma? Rispondi senza eseguirlo, poi controlla.
 
 ```c
@@ -887,12 +887,12 @@ void f(int v[], int n) {
 }
 
 int main(void) {
-    int prestiti[5] = {3, 1, 4, 1, 5};
+    int loans[5] = {3, 1, 4, 1, 5};
     int i;
 
-    f(prestiti, 5);
+    f(loans, 5);
     for (i = 0; i < 5; i++)
-        printf("%d ", prestiti[i]);
+        printf("%d ", loans[i]);
     printf("\n");
     return 0;
 }
@@ -909,51 +909,51 @@ Vediamo tre esempi con lo stesso schema.
 ```c
 #include <stdio.h>
 
-void stampa_al_contrario(int v[], int n);
-void stampa_in_ordine(int v[], int n);
-int tutti_dispari(int v[], int n);
-int minimo(int v[], int n);
+void print_reversed(int v[], int n);
+void print_in_order(int v[], int n);
+int all_odd(int v[], int n);
+int minimum(int v[], int n);
 
 int main(void) {
     int a[] = {7, 3, 9, -5, 1};
     int b[] = {7, 3, 8, -5, 1};
 
-    stampa_al_contrario(a, 5);
+    print_reversed(a, 5);
     printf("\n");
-    stampa_in_ordine(a, 5);
+    print_in_order(a, 5);
     printf("\n");
-    printf("a tutti dispari? %d\n", tutti_dispari(a, 5));
-    printf("b tutti dispari? %d\n", tutti_dispari(b, 5));
-    printf("minimo di a: %d\n", minimo(a, 5));
+    printf("a tutti dispari? %d\n", all_odd(a, 5));
+    printf("b tutti dispari? %d\n", all_odd(b, 5));
+    printf("minimo di a: %d\n", minimum(a, 5));
     return 0;
 }
 
-void stampa_al_contrario(int v[], int n) {
+void print_reversed(int v[], int n) {
     if (n == 0)
         return;
     printf("%d ", v[n - 1]);          /* prima l'ultimo... */
-    stampa_al_contrario(v, n - 1);    /* ...poi il resto */
+    print_reversed(v, n - 1);    /* ...poi il resto */
 }
 
-void stampa_in_ordine(int v[], int n) {
+void print_in_order(int v[], int n) {
     if (n == 0)
         return;
-    stampa_in_ordine(v, n - 1);       /* prima il resto... */
+    print_in_order(v, n - 1);       /* prima il resto... */
     printf("%d ", v[n - 1]);          /* ...poi l'ultimo */
 }
 
-int tutti_dispari(int v[], int n) {
+int all_odd(int v[], int n) {
     if (n == 0)
         return 1;                     /* un array vuoto non ha elementi pari */
-    return v[n - 1] % 2 != 0 && tutti_dispari(v, n - 1);
+    return v[n - 1] % 2 != 0 && all_odd(v, n - 1);
 }
 
-int minimo(int v[], int n) {
+int minimum(int v[], int n) {
     int m;
 
     if (n == 1)
         return v[0];
-    m = minimo(v, n - 1);             /* minimo dei primi n - 1 */
+    m = minimum(v, n - 1);             /* minimo dei primi n - 1 */
     return v[n - 1] < m ? v[n - 1] : m;
 }
 ```
@@ -966,7 +966,7 @@ b tutti dispari? 0
 minimo di a: -5
 ```
 
-* **Stampa al contrario e in ordine.** Le due funzioni differiscono solo per la posizione della `printf` rispetto alla chiamata, come `conta_giu` e `conta_su` della sezione 13.4. Stampando **prima** della chiamata, l'ultimo elemento esce per primo; stampando **dopo**, la stampa avviene durante la fase di ritorno, quando la chiamata più profonda (`n = 1`, il primo elemento) ha già stampato.
+* **Stampa al contrario e in ordine.** Le due funzioni differiscono solo per la posizione della `printf` rispetto alla chiamata, come `count_down` e `count_up` della sezione 13.4. Stampando **prima** della chiamata, l'ultimo elemento esce per primo; stampando **dopo**, la stampa avviene durante la fase di ritorno, quando la chiamata più profonda (`n = 1`, il primo elemento) ha già stampato.
 * **«Tutti dispari?»** Un array è tutto dispari se l'ultimo elemento è dispari **e** i primi `n − 1` sono tutti dispari. Il caso base `n == 0` risponde 1 («vero»): non c'è nessun elemento pari. Grazie al cortocircuito di `&&`, appena si trova un elemento pari la ricorsione si ferma. Il controllo usa `% 2 != 0` e non `% 2 == 1`, perché per `-5` il resto vale `-1` (Capitolo 9).
 * **Minimo.** Il minimo di un array è il più piccolo tra l'ultimo elemento e il minimo dei primi `n − 1`. Qui il caso base è `n == 1`, perché un array vuoto non ha minimo; la funzione va chiamata con `n >= 1`.
 
@@ -974,7 +974,7 @@ Queste funzioni hanno una versione iterativa più semplice e più efficiente (se
 
 ### Memoization: Fibonacci che ricorda
 
-Nella sezione 13.4 abbiamo visto perché `fib_ric(40)` è così lento: la funzione ricalcola gli stessi valori moltissime volte (`fib(38)` due volte, `fib(37)` tre volte, …), per un totale di `2 · fib(40) − 1`, cioè 204 668 309 chiamate. La soluzione, rimandata a questo capitolo, è **ricordare** i valori già calcolati in un array: la prima volta che serve `fib(k)` lo si calcola e lo si scrive in `memo[k]`; le volte successive lo si legge da lì. È la tecnica chiamata **memoization** (dall'inglese *memo*, «promemoria»).
+Nella sezione 13.4 abbiamo visto perché `fib_rec(40)` è così lento: la funzione ricalcola gli stessi valori moltissime volte (`fib(38)` due volte, `fib(37)` tre volte, …), per un totale di `2 · fib(40) − 1`, cioè 204 668 309 chiamate. La soluzione, rimandata a questo capitolo, è **ricordare** i valori già calcolati in un array: la prima volta che serve `fib(k)` lo si calcola e lo si scrive in `memo[k]`; le volte successive lo si legge da lì. È la tecnica chiamata **memoization** (dall'inglese *memo*, «promemoria»).
 
 ```c
 #include <stdio.h>
@@ -1020,10 +1020,10 @@ La memoization scambia **memoria contro tempo**: si usano 93 `long long` (744 by
 
 Un sensore misura l'umidità del terreno di un orto (in percentuale, da 0 a 100) una volta all'ora.
 
-1. Scrivi una funzione **ricorsiva** `int somma(int v[], int n)` che restituisce la somma delle misure. Qual è il caso base? Usala per calcolare la media.
+1. Scrivi una funzione **ricorsiva** `int sum(int v[], int n)` che restituisce la somma delle misure. Qual è il caso base? Usala per calcolare la media.
 2. Scrivi una funzione ricorsiva che dice se **tutte** le misure sono sopra il 30 % (terreno abbastanza umido). Che cosa restituisce per un array vuoto, e perché?
-3. Una sequenza si dice **palindroma** se letta al contrario è uguale: `40 35 30 35 40`. Scrivi una funzione ricorsiva `int palindromo(int v[], int primo, int ultimo)` che confronta gli estremi e poi chiama sé stessa sulla parte interna. Qual è il caso base, con un numero pari e con un numero dispari di elementi?
-4. Disegna la pila delle chiamate di `somma` con l'array `{40, 35, 30}`: quanti RDA ci sono al massimo? Che cosa contiene, in ognuno, il parametro `v`?
+3. Una sequenza si dice **palindroma** se letta al contrario è uguale: `40 35 30 35 40`. Scrivi una funzione ricorsiva `int is_palindrome(int v[], int first, int last)` che confronta gli estremi e poi chiama sé stessa sulla parte interna. Qual è il caso base, con un numero pari e con un numero dispari di elementi?
+4. Disegna la pila delle chiamate di `sum` con l'array `{40, 35, 30}`: quanti RDA ci sono al massimo? Che cosa contiene, in ognuno, il parametro `v`?
 
 ## La libreria del capitolo
 
@@ -1034,15 +1034,15 @@ Le librerie del corso hanno nomi **inglesi**, come quasi tutto il codice che si 
 * **`my_vect_utils`** (*utilità per i vettori*): le operazioni di base della sezione 14.4 e della sezione 14.6 sui vettori di `int`;
 * **`my_vect_math`** (*matematica dei vettori*): il **calcolo vettoriale** della fisica e della geometria su vettori di `double`. Un vettore del piano ha due componenti, uno dello spazio tre: si sommano componente per componente, si moltiplicano per un numero e hanno una lunghezza (la **norma**), calcolata con `sqrt` (sezione 12.3).
 
-Molte funzioni le abbiamo già scritte, con un nome italiano:
+Molte funzioni le abbiamo già scritte negli esempi; nella libreria prendono il prefisso `vect_`:
 
 | Nel capitolo | Nella libreria |
 |---|---|
-| `stampa` | `vect_print` |
-| `totale` | `vect_sum` |
-| `posizione_massimo` | `vect_max_index` |
+| `print_array` | `vect_print` |
+| `total` | `vect_sum` |
+| `max_index` | `vect_max_index` |
 | la ricerca lineare della sezione 14.4 | `vect_find` |
-| `inverti` | `vect_reverse` |
+| `reverse` | `vect_reverse` |
 | la copia elemento per elemento della sezione 14.2 | `vect_copy` |
 
 Il file `.h` è il **contratto** tra chi scrive la libreria e chi la usa: per ogni funzione un commento dice che cosa riceve, che cosa restituisce, che cosa modifica e che cosa richiede (per esempio `n >= 1`). Chi usa la libreria legge solo il `.h`; chi la scrive deve rispettarlo alla lettera.

@@ -24,7 +24,7 @@
 
 **Dichiarazioni sotto esame.** Per ciascuna riga scrivi se compila **senza avvisi**, con un avviso o con un errore; quando compila, scrivi quanti elementi ha l'array e quanto vale ogni elemento (o «casuale»). Poi verifica compilando, una riga alla volta, dentro un `main` (non contare l'avviso `unused variable`: dice solo che l'array non viene usato).
 
-1. `int ore[24];`
+1. `int hours[24];`
 2. `double prezzi[] = {1.5, 2.25, 0.8};`
 3. `int a[4] = {9};`
 4. `char sigle[3] = {'A', 'B', 'C', 'D'};`
@@ -95,7 +95,7 @@ Perché senza un array questo problema non si può risolvere leggendo i dati una
 
 ### P14.05
 
-**Gli spettatori del cinema.** Alla cassa di un cinema si registra l'età di ogni spettatore; la sequenza termina con `-1`. Conta gli spettatori per fascia, con un **array di quattro contatori**: bambini (0–12), ragazzi (13–17), adulti (18–64), senior (65 e oltre). Le età fuori da 0–120 sono errori di battitura: non si contano nelle fasce ma come scartate. Scrivi una funzione `int fascia(int eta)` che restituisce l'indice del contatore (da 0 a 3) oppure `-1` per un'età non valida.
+**Gli spettatori del cinema.** Alla cassa di un cinema si registra l'età di ogni spettatore; la sequenza termina con `-1`. Conta gli spettatori per fascia, con un **array di quattro contatori**: bambini (0–12), ragazzi (13–17), adulti (18–64), senior (65 e oltre). Le età fuori da 0–120 sono errori di battitura: non si contano nelle fasce ma come scartate. Scrivi una funzione `int age_band(int age)` che restituisce l'indice del contatore (da 0 a 3) oppure `-1` per un'età non valida.
 
 **Input:** una sequenza di interi terminata da `-1`.
 
@@ -180,7 +180,7 @@ Settimane identiche: no
 Migliore: 4500 6100 5800 4100 7900 8000 3000
 ```
 
-Perché non si può scrivere `if (prima == seconda)` per sapere se le settimane sono identiche? E `migliore = prima;` per copiare un array?
+Perché non si può scrivere `if (week1 == week2)` per sapere se le settimane sono identiche? E `best = week1;` per copiare un array?
 
 ### P14.09 · [CARTA]
 
@@ -191,20 +191,20 @@ Perché non si può scrivere `if (prima == seconda)` per sapere se le settimane 
 
 #define N 100
 
-int somma(int v[], int n);
+int sum(int v[], int n);
 
 int main(void) {
-    int dati[N];
+    int data[N];
     int i, tot;
 
     for (i = 0; i < N; i++)
-        dati[i] = i % 7;
-    tot = somma(dati, N);
+        data[i] = i % 7;
+    tot = sum(data, N);
     printf("%d\n", tot);
     return 0;
 }
 
-int somma(int v[], int n) {
+int sum(int v[], int n) {
     int i, s = 0;
 
     for (i = 0; i < n; i++)
@@ -213,14 +213,14 @@ int somma(int v[], int n) {
 }
 ```
 
-1. Disegna la pila mentre `somma` è in esecuzione, come nelle figure del Capitolo 13: a sinistra la chiamata con i valori dei parametri, dentro ogni RDA le variabili. Dove si trovano i 100 elementi di `dati`? Che cosa contiene il parametro `v`?
-2. Con il modello del Capitolo 13 (`int` 4 byte, indirizzi 8 byte; in ogni RDA parametri, variabili locali, valore di ritorno se non `void`, indirizzo di ritorno), calcola la dimensione dell'RDA di `main` e di quello di `somma`.
+1. Disegna la pila mentre `sum` è in esecuzione, come nelle figure del Capitolo 13: a sinistra la chiamata con i valori dei parametri, dentro ogni RDA le variabili. Dove si trovano i 100 elementi di `data`? Che cosa contiene il parametro `v`?
+2. Con il modello del Capitolo 13 (`int` 4 byte, indirizzi 8 byte; in ogni RDA parametri, variabili locali, valore di ritorno se non `void`, indirizzo di ritorno), calcola la dimensione dell'RDA di `main` e di quello di `sum`.
 3. Che cosa cambia nei due RDA se `N` diventa 1000? Perché passare un array a una funzione «costa poco»?
-4. Se `somma` contenesse l'istruzione `v[0] = 99;`, il `main` se ne accorgerebbe? Perché, mentre con un parametro `int` non succederebbe?
+4. Se `sum` contenesse l'istruzione `v[0] = 99;`, il `main` se ne accorgerebbe? Perché, mentre con un parametro `int` non succederebbe?
 
 ### P14.10
 
-**Quattro funzioni per un vettore.** Scrivi le funzioni `int leggi(int v[], int max)`, che legge `N` e poi `N` valori e restituisce `N` (oppure 0 se `N` non è tra 1 e `max`), `void stampa(int v[], int n)`, `int conta_pari(int v[], int n)` e `int posizione_minimo(int v[], int n)`. Il `main` usa solo queste funzioni.
+**Quattro funzioni per un vettore.** Scrivi le funzioni `int read(int v[], int max)`, che legge `N` e poi `N` valori e restituisce `N` (oppure 0 se `N` non è tra 1 e `max`), `void print_array(int v[], int n)`, `int count_even(int v[], int n)` e `int min_index(int v[], int n)`. Il `main` usa solo queste funzioni.
 
 **Input:** `N`, poi `N` interi.
 
@@ -236,7 +236,7 @@ Pari: 3
 Minimo: -3 (indice 2)
 ```
 
-Con `N = 150` (e capacità 100) il programma stampa `Nessun dato valido`. Perché `leggi` riceve la capacità e le altre funzioni la dimensione logica? Il numero `-3` è pari o dispari, e che cosa vale `-3 % 2`?
+Con `N = 150` (e capacità 100) il programma stampa `Nessun dato valido`. Perché `read` riceve la capacità e le altre funzioni la dimensione logica? Il numero `-3` è pari o dispari, e che cosa vale `-3 % 2`?
 
 ### P14.11
 
@@ -295,7 +295,7 @@ Con `101` l'output è `Decimale: 5` e `Gruppi: 0101(5)`. Il valore si calcola co
 
 ### P14.14
 
-**Tre dadi.** Si lanciano tre dadi e si sommano le facce: le somme vanno da 3 a 18. Simula `N` lanci con una funzione `int dado(void)` e un vettore delle frequenze, e stampa per ogni somma il numero di uscite e una barra con un asterisco per ogni **1 %** dei lanci (parte intera), poi la somma uscita più spesso.
+**Tre dadi.** Si lanciano tre dadi e si sommano le facce: le somme vanno da 3 a 18. Simula `N` lanci con una funzione `int die(void)` e un vettore delle frequenze, e stampa per ogni somma il numero di uscite e una barra con un asterisco per ogni **1 %** dei lanci (parte intera), poi la somma uscita più spesso.
 
 **Input:** un intero `N`.
 
@@ -351,7 +351,7 @@ Nessuno è terzo: perché? Quanti confronti fa il programma con `N` atleti?
 
 ### P14.16
 
-**Ricerca e somma, ricorsive.** Scrivi due funzioni **ricorsive**: `int prima_posizione(int v[], int n, int x)`, che restituisce l'indice della **prima** volta in cui `x` compare nei primi `n` elementi (oppure `-1`), e `int somma_indici_pari(int v[], int n)`, che somma gli elementi di indice pari (0, 2, 4, …). Entrambe lavorano su «i primi `n − 1` elementi più l'ultimo».
+**Ricerca e somma, ricorsive.** Scrivi due funzioni **ricorsive**: `int first_index(int v[], int n, int x)`, che restituisce l'indice della **prima** volta in cui `x` compare nei primi `n` elementi (oppure `-1`), e `int sum_even_indices(int v[], int n)`, che somma gli elementi di indice pari (0, 2, 4, …). Entrambe lavorano su «i primi `n − 1` elementi più l'ultimo».
 
 **Input:** `N`, poi `N` interi, poi `x`.
 
@@ -371,7 +371,7 @@ Con `x = 4` la prima riga diventa `Prima posizione di 4: -1`. Per trovare la **p
 
 ### P14.17
 
-**Le scale e la memoria.** Si sale una scala di `n` gradini facendo passi da 1, 2 o 3 gradini: in quanti modi diversi si può arrivare in cima? In generale `modi(n) = modi(n − 1) + modi(n − 2) + modi(n − 3)`: l'ultimo passo è da 1, da 2 o da 3 gradini. I casi base sono `modi(0) = 1` (si è già in cima), `modi(1) = 1` e `modi(2) = 2` (1+1 oppure 2). Scrivi la funzione ricorsiva semplice e la versione con **memoization** (un array che ricorda i valori già calcolati). Ognuna riceve anche l'indirizzo di un contatore di chiamate, che incrementa a ogni esecuzione.
+**Le scale e la memoria.** Si sale una scala di `n` gradini facendo passi da 1, 2 o 3 gradini: in quanti modi diversi si può arrivare in cima? In generale `ways(n) = ways(n − 1) + ways(n − 2) + ways(n − 3)`: l'ultimo passo è da 1, da 2 o da 3 gradini. I casi base sono `ways(0) = 1` (si è già in cima), `ways(1) = 1` e `ways(2) = 2` (1+1 oppure 2). Scrivi la funzione ricorsiva semplice e la versione con **memoization** (un array che ricorda i valori già calcolati). Ognuna riceve anche l'indirizzo di un contatore di chiamate, che incrementa a ogni esecuzione.
 
 **Input:** un intero `n` (da 0 a 30).
 
@@ -390,9 +390,9 @@ Prova con `n = 25`: quante chiamate fa ciascuna versione? Quanti `long long` dev
 
 ### P14.18
 
-**Fare posto.** Un array di capacità 20 contiene `N` interi. Scrivi la funzione `int inserisci(int v[], int *n, int max, int k, int valore)`, che inserisce `valore` nella posizione `k` spostando di un posto a destra gli elementi da `k` in poi, aggiorna `*n` e restituisce 1; se l'array è pieno o `k` non è tra 0 e `*n`, non cambia niente e restituisce 0.
+**Fare posto.** Un array di capacità 20 contiene `N` interi. Scrivi la funzione `int insert(int v[], int *n, int max, int k, int value)`, che inserisce `value` nella posizione `k` spostando di un posto a destra gli elementi da `k` in poi, aggiorna `*n` e restituisce 1; se l'array è pieno o `k` non è tra 0 e `*n`, non cambia niente e restituisce 0.
 
-**Input:** `N`, poi `N` interi, poi `k` e `valore`.
+**Input:** `N`, poi `N` interi, poi `k` e `value`.
 
 **Output:** l'array prima e dopo, con il numero di elementi, oppure `Inserimento impossibile`.
 
@@ -410,7 +410,7 @@ Prova `k = 5` (inserimento in fondo) e `k = 7`. Perché lo spostamento va fatto 
 
 ### P14.19
 
-**Il parcheggio.** Un parcheggio ha 8 posti, rappresentati da un array: 0 = libero, 1 = occupato. Un menu permette di far **entrare** un'auto (va nel primo posto libero), farla **uscire** da un posto dato (da 1 a 8), vedere lo **stato** (una `X` per ogni posto occupato, un punto per quelli liberi, e il numero dei posti liberi) e finire. Scrivi le funzioni `int primo_libero(int posto[], int n)`, `int liberi(int posto[], int n)` e `void stampa_stato(int posto[], int n)`. In questo problema il programma stampa i messaggi del menu e degli errori.
+**Il parcheggio.** Un parcheggio ha 8 posti, rappresentati da un array: 0 = libero, 1 = occupato. Un menu permette di far **entrare** un'auto (va nel primo posto libero), farla **uscire** da un posto dato (da 1 a 8), vedere lo **stato** (una `X` per ogni posto occupato, un punto per quelli liberi, e il numero dei posti liberi) e finire. Scrivi le funzioni `int first_free(int seat[], int n)`, `int count_free(int seat[], int n)` e `void print_status(int seat[], int n)`. In questo problema il programma stampa i messaggi del menu e degli errori.
 
 **Esempio di esecuzione:**
 
@@ -446,7 +446,7 @@ Che cosa deve stampare il programma quando entra la nona auto? Quali controlli s
 #include <stdio.h>
 #include "my_vect_utils.h"
 
-int prova(int condizione, char descrizione[]);
+int check(int condition, char description[]);
 
 int main(void) {
     int a[] = {3, -1, 4, -1, 5, 9, 2, 6};
@@ -454,43 +454,43 @@ int main(void) {
     int c[] = {1, 2, 3, 4, 5};
     int d[] = {1, 2, 3, 4};
     int e[8];
-    int errori = 0;
+    int errors = 0;
 
-    errori += prova(vect_sum(a, 8) == 27, "vect_sum di 8 elementi");
-    errori += prova(vect_sum(a, 0) == 0, "vect_sum con n = 0");
+    errors += check(vect_sum(a, 8) == 27, "vect_sum di 8 elementi");
+    errors += check(vect_sum(a, 0) == 0, "vect_sum con n = 0");
     /* 3.0 e 2.5 si rappresentano esattamente in binario: qui il confronto con == e' sicuro */
-    errori += prova(vect_mean(c, 5) == 3.0, "vect_mean di 1 2 3 4 5");
-    errori += prova(vect_mean(d, 4) == 2.5, "vect_mean non intera");
-    errori += prova(vect_max_index(a, 8) == 5, "vect_max_index");
-    errori += prova(vect_max_index(b, 3) == 0, "vect_max_index a parita': il primo");
-    errori += prova(vect_min_index(a, 8) == 1, "vect_min_index a parita': il primo");
-    errori += prova(vect_min_index(c, 1) == 0, "vect_min_index con un solo elemento");
-    errori += prova(vect_find(a, 8, 3) == 0, "vect_find in prima posizione");
-    errori += prova(vect_find(a, 8, 6) == 7, "vect_find in ultima posizione");
-    errori += prova(vect_find(a, 8, -1) == 1, "vect_find: la prima occorrenza");
-    errori += prova(vect_find(a, 8, 8) == -1, "vect_find di un valore assente");
-    errori += prova(vect_count(a, 8, -1) == 2, "vect_count");
-    errori += prova(vect_count(b, 3, 7) == 3, "vect_count di tutti gli elementi");
-    errori += prova(vect_count(a, 8, 0) == 0, "vect_count di un valore assente");
+    errors += check(vect_mean(c, 5) == 3.0, "vect_mean di 1 2 3 4 5");
+    errors += check(vect_mean(d, 4) == 2.5, "vect_mean non intera");
+    errors += check(vect_max_index(a, 8) == 5, "vect_max_index");
+    errors += check(vect_max_index(b, 3) == 0, "vect_max_index a parita': il primo");
+    errors += check(vect_min_index(a, 8) == 1, "vect_min_index a parita': il primo");
+    errors += check(vect_min_index(c, 1) == 0, "vect_min_index con un solo elemento");
+    errors += check(vect_find(a, 8, 3) == 0, "vect_find in prima posizione");
+    errors += check(vect_find(a, 8, 6) == 7, "vect_find in ultima posizione");
+    errors += check(vect_find(a, 8, -1) == 1, "vect_find: la prima occorrenza");
+    errors += check(vect_find(a, 8, 8) == -1, "vect_find di un valore assente");
+    errors += check(vect_count(a, 8, -1) == 2, "vect_count");
+    errors += check(vect_count(b, 3, 7) == 3, "vect_count di tutti gli elementi");
+    errors += check(vect_count(a, 8, 0) == 0, "vect_count di un valore assente");
     vect_copy(e, a, 8);
-    errori += prova(vect_equal(e, a, 8), "vect_copy e vect_equal");
+    errors += check(vect_equal(e, a, 8), "vect_copy e vect_equal");
     e[7] = 0;
-    errori += prova(!vect_equal(e, a, 8), "vect_equal: ultimo elemento diverso");
+    errors += check(!vect_equal(e, a, 8), "vect_equal: ultimo elemento diverso");
     vect_reverse(c, 5);
-    errori += prova(c[0] == 5 && c[2] == 3 && c[4] == 1, "vect_reverse con n dispari");
+    errors += check(c[0] == 5 && c[2] == 3 && c[4] == 1, "vect_reverse con n dispari");
     vect_reverse(d, 4);
-    errori += prova(d[0] == 4 && d[1] == 3 && d[2] == 2 && d[3] == 1, "vect_reverse con n pari");
-    printf("Errori: %d\n", errori);
+    errors += check(d[0] == 4 && d[1] == 3 && d[2] == 2 && d[3] == 1, "vect_reverse con n pari");
+    printf("Errori: %d\n", errors);
     return 0;
 }
 
 /* stampa l'esito di una prova e restituisce 1 se e' fallita */
-int prova(int condizione, char descrizione[]) {
-    if (condizione) {
-        printf("ok      %s\n", descrizione);
+int check(int condition, char description[]) {
+    if (condition) {
+        printf("ok      %s\n", description);
         return 0;
     }
-    printf("ERRORE  %s\n", descrizione);
+    printf("ERRORE  %s\n", description);
     return 1;
 }
 ```
@@ -528,8 +528,8 @@ Il massimo compare 2 volte
 
 #define EPS 1e-9
 
-int prova(int condizione, char descrizione[]);
-int quasi_uguali(double x, double y);
+int check(int condition, char description[]);
+int almost_equal(double x, double y);
 
 int main(void) {
     double a[] = {1, 2, 2};
@@ -537,40 +537,40 @@ int main(void) {
     double p[] = {3, 4};
     double o[] = {0, 0};
     double r[3];
-    int errori = 0;
+    int errors = 0;
 
     vect_add(a, b, r, 3);
-    errori += prova(quasi_uguali(r[0], 4) && quasi_uguali(r[1], 1) && quasi_uguali(r[2], 2.5), "vect_add");
+    errors += check(almost_equal(r[0], 4) && almost_equal(r[1], 1) && almost_equal(r[2], 2.5), "vect_add");
     vect_sub(a, b, r, 3);
-    errori += prova(quasi_uguali(r[0], -2) && quasi_uguali(r[1], 3) && quasi_uguali(r[2], 1.5), "vect_sub");
+    errors += check(almost_equal(r[0], -2) && almost_equal(r[1], 3) && almost_equal(r[2], 1.5), "vect_sub");
     vect_scale(a, -2, r, 3);
-    errori += prova(quasi_uguali(r[0], -2) && quasi_uguali(r[1], -4) && quasi_uguali(r[2], -4), "vect_scale");
-    errori += prova(quasi_uguali(vect_dot(a, b, 3), 2), "vect_dot");
-    errori += prova(quasi_uguali(vect_dot(p, o, 2), 0), "vect_dot con il vettore nullo");
-    errori += prova(quasi_uguali(vect_norm(a, 3), 3), "vect_norm nello spazio");
-    errori += prova(quasi_uguali(vect_norm(p, 2), 5), "vect_norm nel piano");
-    errori += prova(quasi_uguali(vect_dist(p, o, 2), 5), "vect_dist");
-    errori += prova(quasi_uguali(vect_dist(a, a, 3), 0), "vect_dist di un punto da se stesso");
-    errori += prova(vect_unit(p, r, 2) && quasi_uguali(r[0], 0.6) && quasi_uguali(r[1], 0.8), "vect_unit");
-    errori += prova(vect_unit(o, r, 2) == 0, "vect_unit del vettore nullo");
+    errors += check(almost_equal(r[0], -2) && almost_equal(r[1], -4) && almost_equal(r[2], -4), "vect_scale");
+    errors += check(almost_equal(vect_dot(a, b, 3), 2), "vect_dot");
+    errors += check(almost_equal(vect_dot(p, o, 2), 0), "vect_dot con il vettore nullo");
+    errors += check(almost_equal(vect_norm(a, 3), 3), "vect_norm nello spazio");
+    errors += check(almost_equal(vect_norm(p, 2), 5), "vect_norm nel piano");
+    errors += check(almost_equal(vect_dist(p, o, 2), 5), "vect_dist");
+    errors += check(almost_equal(vect_dist(a, a, 3), 0), "vect_dist di un punto da se stesso");
+    errors += check(vect_unit(p, r, 2) && almost_equal(r[0], 0.6) && almost_equal(r[1], 0.8), "vect_unit");
+    errors += check(vect_unit(o, r, 2) == 0, "vect_unit del vettore nullo");
     vect_add(a, a, a, 3);
-    errori += prova(quasi_uguali(a[0], 2) && quasi_uguali(a[1], 4) && quasi_uguali(a[2], 4), "vect_add con r uguale ad a");
-    printf("Errori: %d\n", errori);
+    errors += check(almost_equal(a[0], 2) && almost_equal(a[1], 4) && almost_equal(a[2], 4), "vect_add con r uguale ad a");
+    printf("Errori: %d\n", errors);
     return 0;
 }
 
 /* stampa l'esito di una prova e restituisce 1 se e' fallita */
-int prova(int condizione, char descrizione[]) {
-    if (condizione) {
-        printf("ok      %s\n", descrizione);
+int check(int condition, char description[]) {
+    if (condition) {
+        printf("ok      %s\n", description);
         return 0;
     }
-    printf("ERRORE  %s\n", descrizione);
+    printf("ERRORE  %s\n", description);
     return 1;
 }
 
 /* i double si confrontano con una tolleranza (Capitolo 8) */
-int quasi_uguali(double x, double y) {
+int almost_equal(double x, double y) {
     return fabs(x - y) < EPS;
 }
 ```
@@ -620,7 +620,7 @@ Quando si passa un array a una funzione, nella chiamata si scrive il nome senza 
 La funzione restituisce l'**indice** del valore più grande; in caso di parità, il primo.
 
 ```c
-int posizione_massimo(int v[], int n) {
+int max_index(int v[], int n) {
     int i, pos = ____ (1);
 
     for (i = ____ (2); i < ____ (3); i++)
@@ -672,7 +672,7 @@ Che cosa conta l'elemento `c[k]`? Perché l'indice `w[i] % 4` non esce mai dall'
 ```c
 #include <stdio.h>
 
-int raddoppia_pari(int v[], int n) {
+int double_even_positions(int v[], int n) {
     int i, c = 0;
 
     for (i = 0; i < n; i += 2) {
@@ -686,7 +686,7 @@ int main(void) {
     int a[5] = {1, 2, 3, 4, 5};
     int i, k;
 
-    k = raddoppia_pari(a, 5);
+    k = double_even_positions(a, 5);
     for (i = 0; i < 5; i++)
         printf("%d ", a[i]);
     printf("\n%d\n", k);
@@ -715,21 +715,21 @@ Che cosa stampa `f(b, 5)` con `int b[] = {5, 2, 8, 1, 4};`? E se la `printf` (co
 Ogni frammento contiene un errore di indice. Trovalo, spiega che cosa succede durante l'esecuzione e correggilo.
 
 ```c
-int voti[30];
+int grades[30];
 for (i = 1; i <= 30; i++)
-    scanf("%d", &voti[i]);
+    scanf("%d", &grades[i]);
 ```
 
 ```c
-int variazione = 0;
+int change = 0;
 for (i = 0; i < N; i++)
-    variazione += v[i] - v[i - 1];
+    change += v[i] - v[i - 1];
 ```
 
 ### Q14.09 · Trova l'errore
 
 ```c
-void azzera(int v[]) {
+void reset(int v[]) {
     int i;
 
     for (i = 0; i < sizeof v / sizeof v[0]; i++)
@@ -738,10 +738,10 @@ void azzera(int v[]) {
 ```
 
 ```c
-int originale[5] = {1, 2, 3, 4, 5};
-int copia[5];
+int original[5] = {1, 2, 3, 4, 5};
+int copy[5];
 
-copia = originale;
+copy = original;
 ```
 
 Quale dei due frammenti non compila, e con quale errore? Quale compila con un avviso ma funziona male? Correggili entrambi.
@@ -751,9 +751,9 @@ Quale dei due frammenti non compila, e con quale errore? Quale compila con un av
 Il frammento dovrebbe contare le somme di due dadi (da 2 a 12) in 1000 lanci.
 
 ```c
-int conta[12];
+int count[12];
 for (i = 0; i < 1000; i++)
-    conta[dado() + dado()]++;
+    count[die() + die()]++;
 ```
 
 Gli errori sono due: quali? Il compilatore ne segnala qualcuno?

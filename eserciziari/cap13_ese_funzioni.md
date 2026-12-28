@@ -24,27 +24,27 @@
 **Chiamate valide o no?** Con questi prototipi:
 
 ```c
-int somma(int a, int b);
-double media(double a, double b);
-void stampa(int n);
+int sum(int a, int b);
+double mean(double a, double b);
+void print_number(int n);
 ```
 
 per ciascuna delle otto istruzioni scrivi se è **corretta**; se lo è, quale valore o effetto ha, se no che cosa segnala il compilatore. Poi verifica compilando.
 
-1. `x = somma(3, 4);`
-2. `x = somma(3.7, 4);`
-3. `x = somma(3);`
-4. `x = somma(1, 2, 3);`
-5. `y = media(5, 8);` (con `y` di tipo `double`)
-6. `x = stampa(5);`
-7. `printf("%d\n", media(2, 4));`
-8. `stampa(somma(2, 3));`
+1. `x = sum(3, 4);`
+2. `x = sum(3.7, 4);`
+3. `x = sum(3);`
+4. `x = sum(1, 2, 3);`
+5. `y = mean(5, 8);` (con `y` di tipo `double`)
+6. `x = print_number(5);`
+7. `printf("%d\n", mean(2, 4));`
+8. `print_number(sum(2, 3));`
 
 Quali di queste sono errori e quali solo **avvisi**? Quali compilano senza segnalare niente, ma fanno qualcosa di diverso da quello che ci si aspetta?
 
 ### P13.02
 
-**La media di tre voti.** Scrivi la funzione `double media(int a, int b, int c)` e usala nel `main`. Attenzione al tipo della divisione.
+**La media di tre voti.** Scrivi la funzione `double mean(int a, int b, int c)` e usala nel `main`. Attenzione al tipo della divisione.
 
 **Input:** tre interi, separati da spazio.
 
@@ -61,7 +61,7 @@ Prova con `7 7 7` e con `10 9 10`. Che cosa succederebbe con `(a + b + c) / 3` (
 
 ### P13.03
 
-**Il maggiore di tre.** Un negozio confronta tre prezzi. Scrivi `int massimo(int a, int b)` e trova il maggiore di tre numeri **chiamandola due volte**, senza scrivere nuovi `if`: la composizione `massimo(a, massimo(b, c))`.
+**Il maggiore di tre.** Un negozio confronta tre prezzi. Scrivi `int maximum(int a, int b)` e trova il maggiore di tre numeri **chiamandola due volte**, senza scrivere nuovi `if`: la composizione `maximum(a, maximum(b, c))`.
 
 **Input:** tre interi.
 
@@ -78,7 +78,7 @@ Prova anche con tre numeri uguali e con numeri negativi. Come ricavi con la stes
 
 ### P13.04
 
-**Il convertitore.** Una stazione meteo registra temperature in gradi Celsius. Scrivi `double celsius_in_fahrenheit(double c)` (la formula è `c * 9 / 5 + 32`) e stampa una tabella di conversione da un minimo a un massimo con un certo passo.
+**Il convertitore.** Una stazione meteo registra temperature in gradi Celsius. Scrivi `double celsius_to_fahrenheit(double c)` (la formula è `c * 9 / 5 + 32`) e stampa una tabella di conversione da un minimo a un massimo con un certo passo.
 
 **Input:** tre reali: `minimo massimo passo`.
 
@@ -98,7 +98,7 @@ Che cosa succede con un passo uguale a zero? Che cosa si può dire sull'uso di u
 
 ### P13.05
 
-**Il dado, con le funzioni.** Riprendi il lancio del dado del Problema P12.03. Scrivi `int lancia_dado(void)` che restituisce un numero da 1 a 6 (con `rand()`), e un `main` che lancia il dado `N` volte e conta quante volte esce il 6 e la media dei lanci. Chiama `srand()` **una sola volta**, nel `main`.
+**Il dado, con le funzioni.** Riprendi il lancio del dado del Problema P12.03. Scrivi `int roll_die(void)` che restituisce un numero da 1 a 6 (con `rand()`), e un `main` che lancia il dado `N` volte e conta quante volte esce il 6 e la media dei lanci. Chiama `srand()` **una sola volta**, nel `main`.
 
 **Input:** un intero `N`.
 
@@ -112,41 +112,41 @@ Sei: 120 volte
 Media: 3.48
 ```
 
-Il numero di sei e la media si avvicinano ai valori attesi (circa un sesto di `N` e 3,5)? Perché `srand()` non può stare dentro `lancia_dado`?
+Il numero di sei e la media si avvicinano ai valori attesi (circa un sesto di `N` e 3,5)? Perché `srand()` non può stare dentro `roll_die`?
 
 ### P13.06 · [CARTA]
 
 **La pila a mano.** Un programma ha queste funzioni:
 
 ```c
-int succ(int x) {
+int successor(int x) {
     return x + 1;
 }
 
-int doppio_succ(int x) {
-    return succ(x) * 2;
+int twice_next(int x) {
+    return successor(x) * 2;
 }
 
-int totale(int x) {
+int total(int x) {
     int p, s;
 
-    p = doppio_succ(x);
-    s = succ(x);
+    p = twice_next(x);
+    s = successor(x);
     return p + s;
 }
 ```
 
-Il `main` chiama `totale(3)`.
+Il `main` chiama `total(3)`.
 
 1. Elenca **in ordine** tutte le chiamate e i ritorni, con i valori restituiti. Qual è il risultato?
-2. Disegna la pila nel momento in cui `succ(3)` sta per restituire il suo valore **nella prima** chiamata: quali RDA ci sono e che cosa contengono?
-3. Quanti RDA di `succ` vengono creati in tutto? Qual è il **massimo** numero di RDA presenti contemporaneamente, `main` compreso?
-4. Perché le due istruzioni `p = …;` e `s = …;` sono separate, e non è scritto `return doppio_succ(x) + succ(x);`? (Suggerimento: leggi di nuovo che cosa dice il C sull'ordine di valutazione.)
-5. Con il modello di calcolo dell'RDA (`int` 4 byte, indirizzo di ritorno 8 byte) calcola la dimensione dell'RDA di `succ`, `doppio_succ` e `totale`, indicando i singoli termini. Quanti byte occupa la pila nel momento del punto 2, se l'RDA del `main` è di 16 byte?
+2. Disegna la pila nel momento in cui `successor(3)` sta per restituire il suo valore **nella prima** chiamata: quali RDA ci sono e che cosa contengono?
+3. Quanti RDA di `successor` vengono creati in tutto? Qual è il **massimo** numero di RDA presenti contemporaneamente, `main` compreso?
+4. Perché le due istruzioni `p = …;` e `s = …;` sono separate, e non è scritto `return twice_next(x) + successor(x);`? (Suggerimento: leggi di nuovo che cosa dice il C sull'ordine di valutazione.)
+5. Con il modello di calcolo dell'RDA (`int` 4 byte, indirizzo di ritorno 8 byte) calcola la dimensione dell'RDA di `successor`, `twice_next` e `total`, indicando i singoli termini. Quanti byte occupa la pila nel momento del punto 2, se l'RDA del `main` è di 16 byte?
 
 ### P13.07
 
-**I primi gemelli, con le funzioni.** Riprendi il Problema P11.40, con gli stessi input e output (richiesta del limite validata con un `do … while`, coppie di primi gemelli, totale). Questa volta scrivi **una sola** funzione `int e_primo(int n)` e usala per `p` e per `p + 2`.
+**I primi gemelli, con le funzioni.** Riprendi il Problema P11.40, con gli stessi input e output (richiesta del limite validata con un `do … while`, coppie di primi gemelli, totale). Questa volta scrivi **una sola** funzione `int is_prime(int n)` e usala per `p` e per `p + 2`.
 
 ```text
 INPUT
@@ -166,13 +166,13 @@ Verifica che per `N = 100` le coppie siano 8. Quante righe di codice hai risparm
 
 ### P13.08
 
-**La morra cinese, con le funzioni.** Riprendi il Problema P12.13 (stessi input e output, con i messaggi). Scrivi due funzioni: `int mossa_computer(void)`, che estrae una mossa da 0 a 2, e `int esito(int utente, int computer)`, che restituisce 0 per il pareggio, 1 se vince l'utente e -1 se vince il computer. Il `main` conta i punti e decide il vincitore finale.
+**La morra cinese, con le funzioni.** Riprendi il Problema P12.13 (stessi input e output, con i messaggi). Scrivi due funzioni: `int computer_move(void)`, che estrae una mossa da 0 a 2, e `int outcome(int player, int computer)`, che restituisce 0 per il pareggio, 1 se vince l'utente e -1 se vince il computer. Il `main` conta i punti e decide il vincitore finale.
 
-Come scrivi `esito` con **una sola espressione aritmetica** invece di nove casi? Quali sono i casi limite da provare (mosse uguali, mossa non valida)? Dove va controllata la mossa dell'utente: nel `main` o in `esito`?
+Come scrivi `outcome` con **una sola espressione aritmetica** invece di nove casi? Quali sono i casi limite da provare (mosse uguali, mossa non valida)? Dove va controllata la mossa dell'utente: nel `main` o in `outcome`?
 
 ### P13.09
 
-**Il cifrario, con le funzioni.** Riprendi il Problema P12.15 (stessi input e output). Scrivi `int cifra(int c, int k)`, che restituisce il carattere cifrato: sposta di `k` posizioni le lettere (mantenendo maiuscole e minuscole) e lascia uguali gli altri caratteri. Il `main` legge la chiave, poi la riga con `getchar`, e chiama `cifra` per ogni carattere.
+**Il cifrario, con le funzioni.** Riprendi il Problema P12.15 (stessi input e output). Scrivi `int digit(int c, int k)`, che restituisce il carattere cifrato: sposta di `k` posizioni le lettere (mantenendo maiuscole e minuscole) e lascia uguali gli altri caratteri. Il `main` legge la chiave, poi la riga con `getchar`, e chiama `digit` per ogni carattere.
 
 ```text
 INPUT
@@ -186,7 +186,7 @@ Per decifrare basta chiamare la stessa funzione con un `k` diverso: quale? Prova
 
 ### P13.10
 
-**Su e giù.** Scrivi due funzioni ricorsive: `su(n)` stampa i numeri da 1 a `n` e `giu(n)` li stampa da `n` a 1, separati da spazio. Le due funzioni hanno la stessa struttura e differiscono **solo per la posizione della `printf`**.
+**Su e giù.** Scrivi due funzioni ricorsive: `up(n)` stampa i numeri da 1 a `n` e `down(n)` li stampa da `n` a 1, separati da spazio. Le due funzioni hanno la stessa struttura e differiscono **solo per la posizione della `printf`**.
 
 **Input:** un intero `n`.
 
@@ -204,7 +204,7 @@ Qual è il caso base? Che cosa stampano le funzioni con `n = 0` e con `n` negati
 
 ### P13.11
 
-**Cifre ricorsive.** Un magazzino codifica i prodotti con numeri interi. Scrivi `int conta_pari(int n)`, che restituisce quante cifre **pari** ha `n` (lo 0 conta come cifra pari), e `int prodotto_cifre(int n)`, che restituisce il prodotto delle cifre **diverse da zero** di `n`, entrambe **ricorsive**.
+**Cifre ricorsive.** Un magazzino codifica i prodotti con numeri interi. Scrivi `int count_even(int n)`, che restituisce quante cifre **pari** ha `n` (lo 0 conta come cifra pari), e `int digit_product(int n)`, che restituisce il prodotto delle cifre **diverse da zero** di `n`, entrambe **ricorsive**.
 
 **Input:** due interi: `N` e `M`.
 
@@ -218,28 +218,28 @@ Cifre pari: 4
 Prodotto: 24
 ```
 
-Prova anche con `7 100` (0 cifre pari, prodotto 1) e con `0 305` (1 cifra pari, prodotto 15). Qual è il caso base di ciascuna? Perché nel prodotto si saltano le cifre uguali a zero? Confronta con `somma_cifre` della dispensa: che cosa cambia nel passo ricorsivo?
+Prova anche con `7 100` (0 cifre pari, prodotto 1) e con `0 305` (1 cifra pari, prodotto 15). Qual è il caso base di ciascuna? Perché nel prodotto si saltano le cifre uguali a zero? Confronta con `digit_sum` della dispensa: che cosa cambia nel passo ricorsivo?
 
 ### P13.12
 
-**Potenza e MCD ricorsivi.** Scrivi `int potenza(int base, int esp)` e `int mcd(int a, int b)` ricorsive (l'MCD con l'algoritmo di Euclide, sezione 11.9). La funzione `mcd` stampa, a ogni chiamata, la riga `mcd(a, b)`: così si vede la **discesa**.
+**Potenza e MCD ricorsivi.** Scrivi `int power(int base, int expo)` e `int gcd(int a, int b)` ricorsive (l'MCD con l'algoritmo di Euclide, sezione 11.9). La funzione `gcd` stampa, a ogni chiamata, la riga `gcd(a, b)`: così si vede la **discesa**.
 
 **Input:** quattro interi: `base esp a b`.
 
-**Output:** la potenza, le righe stampate da `mcd` e il risultato.
+**Output:** la potenza, le righe stampate da `gcd` e il risultato.
 
 ```text
 INPUT
 2 10 84 36
 OUTPUT
 2^10 = 1024
-mcd(84, 36)
-mcd(36, 12)
-mcd(12, 0)
+gcd(84, 36)
+gcd(36, 12)
+gcd(12, 0)
 MCD = 12
 ```
 
-Prova con `a < b` (per esempio `36 84`): che cosa fa la prima chiamata? Quante chiamate servono per `mcd(1000, 3)`? Quanto vale `potenza(2, 31)` con un `int`?
+Prova con `a < b` (per esempio `36 84`): che cosa fa la prima chiamata? Quante chiamate servono per `gcd(1000, 3)`? Quanto vale `power(2, 31)` con un `int`?
 
 ### P13.13 · [CARTA]
 
@@ -248,29 +248,29 @@ Prova con `a < b` (per esempio `36 84`): che cosa fa la prima chiamata? Quante c
 ```c
 #include <stdio.h>
 
-int livello = 0;
+int level = 0;
 
-void scendi(int n) {
-    static int chiamate = 0;
-    int livello = n * 10;
+void descend(int n) {
+    static int calls = 0;
+    int level = n * 10;
 
-    chiamate++;
+    calls++;
     if (n > 0)
-        scendi(n - 1);
-    printf("n=%d livello=%d chiamate=%d\n", n, livello, chiamate);
+        descend(n - 1);
+    printf("n=%d livello=%d chiamate=%d\n", n, level, calls);
 }
 
 int main(void) {
-    scendi(2);
-    printf("%d\n", livello);
+    descend(2);
+    printf("%d\n", level);
     return 0;
 }
 ```
 
 1. Che cosa stampa? In quale ordine escono le tre righe e perché?
-2. Quante variabili di nome `livello` ci sono? Per ciascuna scrivi dove è visibile e quando nasce e muore. Quale `livello` stampa l'ultima riga del `main`?
-3. Perché `chiamate` vale 3 in **tutte** e tre le righe, mentre `livello` è diverso in ciascuna? (Disegna la pila nel momento di massima profondità.)
-4. Che cosa segnala il compilatore con `-Wshadow`? Come cambierebbe l'output se `chiamate` non fosse `static`?
+2. Quante variabili di nome `level` ci sono? Per ciascuna scrivi dove è visibile e quando nasce e muore. Quale `level` stampa l'ultima riga del `main`?
+3. Perché `calls` vale 3 in **tutte** e tre le righe, mentre `level` è diverso in ciascuna? (Disegna la pila nel momento di massima profondità.)
+4. Che cosa segnala il compilatore con `-Wshadow`? Come cambierebbe l'output se `calls` non fosse `static`?
 5. Riassumi in una tabella con le colonne **variabile**, **valore**, **visibilità** e **tempo di vita** (*life-time*) tutte le variabili del programma, parametro `n` compreso. Quali sono automatiche e quali statiche? Quale variabile è mascherata, e dove?
 
 ### P13.14 · [CARTA]
@@ -278,19 +278,19 @@ int main(void) {
 **Quanto pesa la pila.** Usa il modello di computer a 64 bit: `char` 1 byte, `int` 4, `double` e `long long` 8, ogni indirizzo (puntatore o indirizzo di ritorno) 8. Un programma di cassa contiene queste funzioni:
 
 ```c
-void stampa_cornice(char simbolo, int larghezza) {
+void print_frame(char symbol, int width) {
     int i;
 
-    for (i = 0; i < larghezza; i++)
-        putchar(simbolo);
+    for (i = 0; i < width; i++)
+        putchar(symbol);
     putchar('\n');
 }
 
-double sconto(double prezzo, int percentuale) {
-    double risultato;
+double discount(double price, int percentage) {
+    double result;
 
-    risultato = prezzo * percentuale / 100;
-    return risultato;
+    result = price * percentage / 100;
+    return result;
 }
 
 void minmax(int a, int b, int *min, int *max) {
@@ -298,7 +298,7 @@ void minmax(int a, int b, int *min, int *max) {
     *max = a < b ? b : a;
 }
 
-long long cubo(int n) {
+long long cube(int n) {
     long long c;
 
     c = (long long)n * n * n;
@@ -309,12 +309,12 @@ long long cubo(int n) {
 1. Calcola la dimensione dell'RDA di ciascuna funzione, indicando i singoli termini (parametri, variabili locali, valore di ritorno, indirizzo di ritorno). Quali sono procedure e quali funzioni? Che cosa cambia nel calcolo?
 2. Perché in `minmax` i parametri `min` e `max` occupano 8 byte ciascuno, anche se puntano a un `int` di 4 byte? Quanto varrebbero `sizeof(char *)` e `sizeof(double *)`?
 3. Ricalcola l'RDA di `minmax` su un computer a 32 bit, dove gli indirizzi occupano 4 byte.
-4. La funzione ricorsiva `somma_cifre` della dispensa ha un parametro `int` e restituisce un `int`. Quanti byte occupano i suoi RDA nel momento di massima profondità con `somma_cifre(2026)`? E con un numero di 9 cifre?
+4. La funzione ricorsiva `digit_sum` della dispensa ha un parametro `int` e restituisce un `int`. Quanti byte occupano i suoi RDA nel momento di massima profondità con `digit_sum(2026)`? E con un numero di 9 cifre?
 5. Il compilatore conosce la dimensione di questi RDA prima di eseguire il programma? Che cosa, invece, si sa solo durante l'esecuzione?
 
 ### P13.15
 
-**Ordina tre numeri.** Un cronometro registra tre tempi di una gara. Scrivi `void ordina2(int *x, int *y)`, che scambia i due valori **solo se** il primo è maggiore del secondo, e ordina tre numeri chiamandola **tre volte** con gli indirizzi giusti.
+**Ordina tre numeri.** Un cronometro registra tre tempi di una gara. Scrivi `void sort2(int *x, int *y)`, che scambia i due valori **solo se** il primo è maggiore del secondo, e ordina tre numeri chiamandola **tre volte** con gli indirizzi giusti.
 
 **Input:** tre interi.
 
@@ -331,7 +331,7 @@ Prova con `1 5 5`, con numeri già ordinati e in ordine inverso. In quale ordine
 
 ### P13.16
 
-**Dal decimale a una base qualsiasi.** Scrivi la funzione ricorsiva `void stampa_base(unsigned int n, unsigned int b)` che stampa `n` nella base `b` (da 2 a 16), con le cifre da `0` a `9` e da `A` a `F`. Estende il Problema P11.14, ma senza capovolgere le cifre: la ricorsione le stampa **nell'ordine giusto**.
+**Dal decimale a una base qualsiasi.** Scrivi la funzione ricorsiva `void print_base(unsigned int n, unsigned int b)` che stampa `n` nella base `b` (da 2 a 16), con le cifre da `0` a `9` e da `A` a `F`. Estende il Problema P11.14, ma senza capovolgere le cifre: la ricorsione le stampa **nell'ordine giusto**.
 
 **Input:** `n b`, separati da spazio.
 
@@ -348,7 +348,7 @@ Prova con `13 2` (`1101`), `64 8` (`100`) e `0 2`. Dove si stampa la cifra: prim
 
 ### P13.17
 
-**La riga al contrario.** Scrivi `int inverti(void)`: legge una riga carattere per carattere con `getchar` e la stampa **al contrario con le lettere maiuscole** (con `toupper`), senza array. La funzione restituisce anche il **numero di caratteri** letti: nel `main` si stampa dopo la riga invertita.
+**La riga al contrario.** Scrivi `int reverse(void)`: legge una riga carattere per carattere con `getchar` e la stampa **al contrario con le lettere maiuscole** (con `toupper`), senza array. La funzione restituisce anche il **numero di caratteri** letti: nel `main` si stampa dopo la riga invertita.
 
 **Input:** una riga di testo.
 
@@ -366,7 +366,7 @@ Che cosa succede con la riga vuota? Perché il controllo della fine dell'input n
 
 ### P13.18
 
-**I tagli della banconota.** Un bancomat eroga importi multipli di 5 euro tra 5 e 500. Scrivi `void leggi_intervallo(int *n, int min, int max)`, che stampa `Importo (min-max): `, legge un intero e lo rilegge, con il messaggio `Valore non valido.`, finché non è nell'intervallo e multiplo di 5; e `void tagli(int importo, int *b50, int *b20, int *b10, int *b5)`, che calcola quante banconote da 50, 20, 10 e 5 servono (con il **minor numero** di banconote).
+**I tagli della banconota.** Un bancomat eroga importi multipli di 5 euro tra 5 e 500. Scrivi `void read_in_range(int *n, int min, int max)`, che stampa `Importo (min-max): `, legge un intero e lo rilegge, con il messaggio `Valore non valido.`, finché non è nell'intervallo e multiplo di 5; e `void cuts(int amount, int *b50, int *b20, int *b10, int *b5)`, che calcola quante banconote da 50, 20, 10 e 5 servono (con il **minor numero** di banconote).
 
 **Input:** una o più righe con un importo.
 
@@ -386,11 +386,11 @@ Importo (5-500): 50: 2
 5: 1
 ```
 
-Prova con `5` e con `495` (`50: 9`, `20: 2`, `10: 0`, `5: 1`). Quali parametri di `tagli` sono di ingresso e quali di uscita? Perché `leggi_intervallo` riceve `int *n` e non un `int`?
+Prova con `5` e con `495` (`50: 9`, `20: 2`, `10: 0`, `5: 1`). Quali parametri di `cuts` sono di ingresso e quali di uscita? Perché `read_in_range` riceve `int *n` e non un `int`?
 
 ### P13.19
 
-**La Torre di Hanoi.** Scrivi `void hanoi(int n, int da, int a, int via)`, che stampa le mosse per spostare `n` dischi dal perno `da` al perno `a`, e `int mosse(int n)`, che **restituisce** il numero di mosse con la relazione `M(n) = 2 · M(n - 1) + 1`. Il `main` legge `n`, chiama `hanoi(n, 1, 2, 3)` e stampa il totale.
+**La Torre di Hanoi.** Scrivi `void hanoi(int n, int from, int to, int aux)`, che stampa le mosse per spostare `n` dischi dal perno `from` al perno `to`, e `int moves(int n)`, che **restituisce** il numero di mosse con la relazione `M(n) = 2 · M(n - 1) + 1`. Il `main` legge `n`, chiama `hanoi(n, 1, 2, 3)` e stampa il totale.
 
 **Input:** un intero `n`.
 
@@ -406,7 +406,7 @@ disco 1: perno 3 -> perno 2
 Mosse: 3
 ```
 
-Prova con `n = 3` (7 mosse) e `n = 4` (15). Se ogni mossa durasse un secondo, quanto servirebbe per `n = 30`? E per `n = 64`? Da quale `n` in poi `mosse(n)` non entra più in un `int`?
+Prova con `n = 3` (7 mosse) e `n = 4` (15). Se ogni mossa durasse un secondo, quanto servirebbe per `n = 30`? E per `n = 64`? Da quale `n` in poi `moves(n)` non entra più in un `int`?
 
 ### P13.20
 
@@ -433,7 +433,7 @@ Qual è il caso base di ciascuna funzione? Perché qui i **prototipi** sono indi
 
 ### P13.21
 
-**Fibonacci contato.** Scrivi `fib_g(n)`, la versione ricorsiva di Fibonacci con un **contatore globale** delle chiamate, e `fib_p(n, chiamate)`, che lo conta con un **parametro puntatore** (`long long *chiamate`). Stampa, per lo stesso `n`, il valore e il numero di chiamate calcolato nei due modi.
+**Fibonacci contato.** Scrivi `fib_g(n)`, la versione ricorsiva di Fibonacci con un **contatore globale** delle chiamate, e `fib_p(n, calls)`, che lo conta con un **parametro puntatore** (`long long *calls`). Stampa, per lo stesso `n`, il valore e il numero di chiamate calcolato nei due modi.
 
 **Input:** un intero `n`.
 
@@ -453,7 +453,7 @@ Prova con `20` (6765 e 13 529 chiamate). Quale delle due versioni riusi in un al
 
 **La libreria `mialib`.** Costruisci una piccola libreria personale e un programma che la usa.
 
-1. Scrivi `mialib.h` (con la **guardia di inclusione**) e `mialib.c` con almeno cinque funzioni scelte tra quelle dei problemi precedenti: per esempio `e_primo`, `mcd`, `leggi_intervallo`, `somma_cifre`, `stampa_base`. Le funzioni di servizio sono `static`. Documenta nell'header ogni funzione con un commento (che cosa fa, che cosa riceve, che cosa restituisce).
+1. Scrivi `mialib.h` (con la **guardia di inclusione**) e `mialib.c` con almeno cinque funzioni scelte tra quelle dei problemi precedenti: per esempio `is_prime`, `gcd`, `read_in_range`, `digit_sum`, `print_base`. Le funzioni di servizio sono `static`. Documenta nell'header ogni funzione con un commento (che cosa fa, che cosa riceve, che cosa restituisce).
 2. In un terzo file, `main.c`, scrivi un **menu** che permette di scegliere una funzione, leggerne i dati e stamparne il risultato, e ripropone il menu finché si sceglie `0`.
 3. Compila in **tre modi** e annota i comandi: un solo comando `gcc` con tutti i `.c`; con `-c` e poi il collegamento; con una libreria `libmialib.a` creata con `ar` e usata con `-L` e `-l`. Quali file vanno ricompilati se cambi solo `main.c`? E se cambi `mialib.c`?
 4. Provoca di proposito **tre errori** e leggi i messaggi: togli la guardia e includi due volte l'header; dimentica `mialib.c` nel comando; metti `-lmialib` prima di `main.c`. Che cosa dice ciascun messaggio e che cosa significa?
@@ -467,7 +467,7 @@ Prova con `20` (6765 e 13 529 chiamate). Quale delle due versioni riusi in un al
 
 *Banca di parole:* prototipo, definizione, chiamata, parametri formali, argomenti, `void`, `return`, corpo.
 
-Il ____ (1) dice com'è fatta una funzione e finisce con `;`; la ____ (2) contiene il ____ (3) tra graffe. Nella ____ (4) `somma(x, y)` i valori `x` e `y` sono gli ____ (5), mentre nella definizione `int somma(int a, int b)` le variabili `a` e `b` sono i ____ (6). Una funzione che non restituisce nessun valore ha tipo ____ (7); per consegnare un risultato si usa ____ (8).
+Il ____ (1) dice com'è fatta una funzione e finisce con `;`; la ____ (2) contiene il ____ (3) tra graffe. Nella ____ (4) `sum(x, y)` i valori `x` e `y` sono gli ____ (5), mentre nella definizione `int sum(int a, int b)` le variabili `a` e `b` sono i ____ (6). Una funzione che non restituisce nessun valore ha tipo ____ (7); per consegnare un risultato si usa ____ (8).
 
 ### Q13.02 · Completa
 
@@ -489,10 +489,10 @@ La memoria di un programma è divisa in ____ (1). Le istruzioni compilate stanno
 
 ### Q13.05 · Completa
 
-*Banca di parole:* `n <= 1`, `n == 5`, `1`, `0`, `n * fattoriale(n - 1)`, `fattoriale(n) * n`, `n * fattoriale(n)`.
+*Banca di parole:* `n <= 1`, `n == 5`, `1`, `0`, `n * factorial(n - 1)`, `factorial(n) * n`, `n * factorial(n)`.
 
 ```c
-int fattoriale(int n) {
+int factorial(int n) {
     if (____ (1))
         return ____ (2);
     return ____ (3);
@@ -502,7 +502,7 @@ int fattoriale(int n) {
 ### Q13.06 · Cosa stampa
 
 ```c
-int classifica(int n) {
+int ranking(int n) {
     if (n < 0)
         return -1;
     if (n == 0)
@@ -513,36 +513,36 @@ int classifica(int n) {
 }
 ```
 
-Che cosa stampa `printf("%d %d %d %d\n", classifica(-5), classifica(0), classifica(8), classifica(7));`? Quante istruzioni `return` vengono eseguite in ciascuna chiamata?
+Che cosa stampa `printf("%d %d %d %d\n", ranking(-5), ranking(0), ranking(8), ranking(7));`? Quante istruzioni `return` vengono eseguite in ciascuna chiamata?
 
 ### Q13.07 · Cosa stampa
 
 ```c
 #include <stdio.h>
 
-int aggiorna(int punti, int bonus) {
-    punti = punti + bonus;
+int update(int points, int bonus) {
+    points = points + bonus;
     bonus = bonus * 2;
-    return punti;
+    return points;
 }
 
 int main(void) {
     int p = 10, b = 3, r;
 
-    r = aggiorna(p, b);
+    r = update(p, b);
     printf("%d %d %d\n", p, b, r);
     return 0;
 }
 ```
 
-Spiega, con le parole «copia» e «valore restituito», perché `p` e `b` non cambiano e `r` sì. Dove vengono modificati `punti` e `bonus`?
+Spiega, con le parole «copia» e «valore restituito», perché `p` e `b` non cambiano e `r` sì. Dove vengono modificati `points` e `bonus`?
 
 ### Q13.08 · Cosa stampa
 
 ```c
 int g = 10;
 
-void prova(void) {
+void check(void) {
     static int s = 0;
     int g = 1;
 
@@ -551,7 +551,7 @@ void prova(void) {
 }
 ```
 
-Che cosa stampa il programma che chiama `prova();` due volte e poi stampa `g` nel `main`? Quale `g` è visibile in `prova` e quale nel `main`?
+Che cosa stampa il programma che chiama `check();` due volte e poi stampa `g` nel `main`? Quale `g` è visibile in `check` e quale nel `main`?
 
 ### Q13.09 · Cosa stampa
 
@@ -611,34 +611,34 @@ Il programma non compila. Trova i due errori, scrivi che cosa segnala il compila
 ```c
 #include <stdio.h>
 
-int volume(int lato, int altezza);
-void stampa_volume(int v);
+int volume(int side, int height);
+void print_volume(int v);
 
 int main(void) {
-    stampa_volume(volume(3, 5));
+    print_volume(volume(3, 5));
     return 0;
 }
 
-double volume(int lato, int altezza) {
-    return lato * lato * altezza;
+double volume(int side, int height) {
+    return side * side * height;
 }
 
-void stampa_volume(int) {
+void print_volume(int) {
     printf("Volume: %d\n", v);
 }
 ```
 
-Perché nel prototipo `void stampa_volume(int);` si potrebbe omettere il nome del parametro e nella definizione no?
+Perché nel prototipo `void print_volume(int);` si potrebbe omettere il nome del parametro e nella definizione no?
 
 ### Q13.13 · Trova l'errore
 
 La funzione dovrebbe restituire la somma `1 + 2 + … + n`, ma con certi valori il programma si ferma con un errore e senza stampare niente.
 
 ```c
-int somma_fino(int n) {
+int sum_up_to(int n) {
     if (n == 0)
         return 0;
-    return n + somma_fino(n - 1);
+    return n + sum_up_to(n - 1);
 }
 ```
 
@@ -649,7 +649,7 @@ Con quale valore di `n`? Perché? Come la correggi e che cosa ci dice questo sul
 La funzione dovrebbe restituire quoziente e resto, ma il `main` stampa sempre `0 0`. Spiega perché e correggi.
 
 ```c
-void dividi(int a, int b, int *q, int *r) {
+void divide(int a, int b, int *q, int *r) {
     q = a / b;
     r = a % b;
 }
@@ -659,7 +659,7 @@ Che cosa segnala il compilatore?
 
 ### Q13.15 · Rispondi in una frase
 
-Che differenza c'è tra `#define MAX 10`, `x = MAX + 1;` e `int doppio(int n) { return 2 * n; }`?
+Che differenza c'è tra `#define MAX 10`, `x = MAX + 1;` e `int twice(int n) { return 2 * n; }`?
 
 **Parole da usare:** direttiva · preprocessore · istruzione · funzione
 

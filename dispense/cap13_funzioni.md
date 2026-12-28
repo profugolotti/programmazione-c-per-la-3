@@ -8,6 +8,8 @@ Nel Capitolo 12 abbiamo usato funzioni scritte da altri: `printf`, `sqrt`, `rand
 
 In questo capitolo vediamo come si scrive e si chiama una funzione, che cosa succede in memoria a ogni chiamata (la **pila** e i **record di attivazione**), come una funzione può chiamare sé stessa (la **ricorsione**), dove vivono le variabili e per quanto tempo, che cosa sono i **puntatori** e come permettono a una funzione di modificare le variabili di chi la chiama. Alla fine dividiamo il programma in più **file**, con un file di intestazione (*header*) e una libreria personale.
 
+> **Nomi in inglese.** Da questo capitolo i nomi delle funzioni, delle variabili e delle costanti sono in **inglese** (`sum`, `is_prime`, `swap`, `total`), come nelle librerie e nei progetti reali, dove il codice lo leggono persone di tutto il mondo. I messaggi stampati e i commenti restano in italiano.
+
 ## Definizioni chiave
 
 * **Sottoprogramma:** blocco di codice con un nome, zero o più **parametri** e al più un **valore restituito**. Si distinguono la **funzione**, che restituisce un valore, e la **procedura**, che non ne restituisce. In C sono tutte funzioni: una procedura è una funzione `void`.
@@ -36,10 +38,10 @@ Nel Capitolo 2 (sezione 2.2) abbiamo scomposto un problema in sotto-problemi, da
 
 | Compito | Funzione | Riceve | Restituisce |
 |---|---|---|---|
-| mostrare il menu | `stampa_menu` | niente | niente |
-| sommare | `somma` | due interi | un intero |
-| trovare il maggiore | `massimo` | due interi | un intero |
-| dire se un numero è primo | `e_primo` | un intero | 1 o 0 |
+| mostrare il menu | `print_menu` | niente | niente |
+| sommare | `sum` | due interi | un intero |
+| trovare il maggiore | `maximum` | due interi | un intero |
+| dire se un numero è primo | `is_prime` | un intero | 1 o 0 |
 
 Perché vale la pena di scrivere **sottoprogrammi**:
 
@@ -54,7 +56,7 @@ Due cose, invece, le funzioni **non** fanno: non rendono il programma più **vel
 ### Com'è fatta una funzione
 
 ```c
-int quadrato(int n) {
+int square(int n) {
     return n * n;
 }
 ```
@@ -62,27 +64,27 @@ int quadrato(int n) {
 | Parte | Nell'esempio | Significato |
 |---|---|---|
 | tipo del risultato | `int` | il tipo del valore che la funzione restituisce |
-| nome | `quadrato` | come la si chiama |
+| nome | `square` | come la si chiama |
 | parametri formali | `int n` | variabili che ricevono i dati; ognuna ha il suo tipo |
 | corpo | `{ … }` | le istruzioni da eseguire |
 | `return` | `return n * n;` | termina la funzione e consegna il risultato a chi l'ha chiamata |
 
-Le prime tre parti formano l'**intestazione** (o **testata**) della funzione, `int quadrato(int n)`: la parte dichiarativa, che dice com'è fatta la funzione. Il corpo dice che cosa fa.
+Le prime tre parti formano l'**intestazione** (o **testata**) della funzione, `int square(int n)`: la parte dichiarativa, che dice com'è fatta la funzione. Il corpo dice che cosa fa.
 
 Si chiama scrivendo il nome seguito dagli argomenti tra parentesi, dentro un'espressione. La chiamata si dice anche **invocazione**:
 
 ```c
 #include <stdio.h>
 
-int quadrato(int n) {
+int square(int n) {
     return n * n;
 }
 
 int main(void) {
     int x = 7;
 
-    printf("%d\n", quadrato(x));
-    printf("%d\n", quadrato(x + 1));
+    printf("%d\n", square(x));
+    printf("%d\n", square(x + 1));
     return 0;
 }
 ```
@@ -92,7 +94,7 @@ int main(void) {
 64
 ```
 
-La chiamata `quadrato(x + 1)` è un'espressione: prima si calcola `x + 1` (8), poi il valore viene **copiato** nel parametro `n`, poi si esegue il corpo, e il valore restituito prende il posto della chiamata. Anche `main` è una funzione: la chiama il sistema operativo.
+La chiamata `square(x + 1)` è un'espressione: prima si calcola `x + 1` (8), poi il valore viene **copiato** nel parametro `n`, poi si esegue il corpo, e il valore restituito prende il posto della chiamata. Anche `main` è una funzione: la chiama il sistema operativo.
 
 ### Prototipo e ordine delle funzioni
 
@@ -101,39 +103,39 @@ Il compilatore legge il file dall'alto verso il basso e deve conoscere una funzi
 1. definire tutte le funzioni **prima** del `main`;
 2. scrivere in cima i **prototipi** e mettere il `main` per primo, con le definizioni dopo.
 
-Noi usiamo il secondo, perché il programma si legge dall'alto: prima il `main`, che racconta cosa si fa, poi i dettagli. Un prototipo è l'intestazione della definizione, terminata da `;`. Si chiama anche **firma** della funzione, perché dice al compilatore come va usata: nome, tipi dei parametri, tipo del risultato. Nel prototipo i nomi dei parametri si possono omettere (`int somma(int, int);`), ma conviene scriverli perché spiegano a che cosa servono; nella definizione, invece, sono obbligatori. Prototipo e definizione devono **coincidere** nel tipo del risultato e nei tipi dei parametri.
+Noi usiamo il secondo, perché il programma si legge dall'alto: prima il `main`, che racconta cosa si fa, poi i dettagli. Un prototipo è l'intestazione della definizione, terminata da `;`. Si chiama anche **firma** della funzione, perché dice al compilatore come va usata: nome, tipi dei parametri, tipo del risultato. Nel prototipo i nomi dei parametri si possono omettere (`int sum(int, int);`), ma conviene scriverli perché spiegano a che cosa servono; nella definizione, invece, sono obbligatori. Prototipo e definizione devono **coincidere** nel tipo del risultato e nei tipi dei parametri.
 
 ```c
 #include <stdio.h>
 
-void stampa_menu(void);
-int somma(int a, int b);
-int massimo(int a, int b);
+void print_menu(void);
+int sum(int a, int b);
+int maximum(int a, int b);
 
 int main(void) {
-    int scelta, x, y;
+    int choice, x, y;
 
-    stampa_menu();
-    scanf("%d %d %d", &scelta, &x, &y);
-    if (scelta == 1)
-        printf("Somma: %d\n", somma(x, y));
-    else if (scelta == 2)
-        printf("Massimo: %d\n", massimo(x, y));
+    print_menu();
+    scanf("%d %d %d", &choice, &x, &y);
+    if (choice == 1)
+        printf("Somma: %d\n", sum(x, y));
+    else if (choice == 2)
+        printf("Massimo: %d\n", maximum(x, y));
     else
         printf("Scelta non valida\n");
     return 0;
 }
 
-void stampa_menu(void) {
+void print_menu(void) {
     printf("1) somma\n");
     printf("2) massimo\n");
 }
 
-int somma(int a, int b) {
+int sum(int a, int b) {
     return a + b;
 }
 
-int massimo(int a, int b) {
+int maximum(int a, int b) {
     return a > b ? a : b;
 }
 ```
@@ -147,11 +149,11 @@ OUTPUT
 Massimo: 7
 ```
 
-Il prototipo di `stampa_menu` ha `void` tra le parentesi: **nessun parametro**. Il tipo `void` davanti al nome significa: **nessun risultato**. Una funzione `void` fa qualcosa (stampa, modifica) ma non restituisce un valore: non si può usare dentro un'espressione.
+Il prototipo di `print_menu` ha `void` tra le parentesi: **nessun parametro**. Il tipo `void` davanti al nome significa: **nessun risultato**. Una funzione `void` fa qualcosa (stampa, modifica) ma non restituisce un valore: non si può usare dentro un'espressione.
 
-Molti linguaggi (per esempio il Pascal) distinguono due tipi di sottoprogramma: la **funzione**, che restituisce un valore, e la **procedura**, che esegue un compito senza restituire niente. In C esistono solo funzioni, ma il nome resta: una funzione `void` come `stampa_menu` è una **procedura**.
+Molti linguaggi (per esempio il Pascal) distinguono due tipi di sottoprogramma: la **funzione**, che restituisce un valore, e la **procedura**, che esegue un compito senza restituire niente. In C esistono solo funzioni, ma il nome resta: una funzione `void` come `print_menu` è una **procedura**.
 
-In codice vecchio si trova a volte `int f()` con le parentesi vuote: in C significa «parametri non specificati», e il compilatore non controlla gli argomenti. Per dire «nessun parametro» si scrive `void` tra le parentesi, come in `stampa_menu(void)` e `main(void)`.
+In codice vecchio si trova a volte `int f()` con le parentesi vuote: in C significa «parametri non specificati», e il compilatore non controlla gli argomenti. Per dire «nessun parametro» si scrive `void` tra le parentesi, come in `print_menu(void)` e `main(void)`.
 
 > ### Direttive, istruzioni e funzioni
 >
@@ -159,7 +161,7 @@ In codice vecchio si trova a volte `int f()` con le parentesi vuote: in C signif
 >
 > | | Direttiva | Istruzione | Funzione |
 > |---|---|---|---|
-> | Esempio | `#include <stdio.h>`, `#define MAX 10` | `x = somma(3, 4);`, `if`, `for`, `return` | `int somma(int a, int b) { … }` |
+> | Esempio | `#include <stdio.h>`, `#define MAX 10` | `x = sum(3, 4);`, `if`, `for`, `return` | `int sum(int a, int b) { … }` |
 > | Chi la elabora | il **preprocessore**, **prima** della compilazione (Capitolo 5) | il programma, durante l'**esecuzione** | il compilatore la traduce; viene eseguita quando qualcuno la **chiama** |
 > | Come si riconosce | comincia con `#` | è dentro il corpo di una funzione | ha intestazione e corpo tra graffe |
 > | Punto e virgola | **no** | **sì** | **no** dopo la definizione; **sì** dopo il prototipo |
@@ -169,18 +171,18 @@ In codice vecchio si trova a volte `int f()` con le parentesi vuote: in C signif
 
 ### Parametri formali e attuali
 
-Nella definizione `int somma(int a, int b)` le variabili `a` e `b` sono i parametri **formali**: compaiono nell'intestazione (e nel prototipo) e sono **variabili locali** della funzione, che all'inizio della chiamata ricevono i valori degli argomenti. Nella chiamata `somma(x, y)` i valori `x` e `y` sono i parametri **attuali** (o *argomenti*). I parametri sono il canale con cui il chiamante passa le informazioni al chiamato. Valgono tre regole:
+Nella definizione `int sum(int a, int b)` le variabili `a` e `b` sono i parametri **formali**: compaiono nell'intestazione (e nel prototipo) e sono **variabili locali** della funzione, che all'inizio della chiamata ricevono i valori degli argomenti. Nella chiamata `sum(x, y)` i valori `x` e `y` sono i parametri **attuali** (o *argomenti*). I parametri sono il canale con cui il chiamante passa le informazioni al chiamato. Valgono tre regole:
 
 * la corrispondenza è **per posizione**: il primo argomento va nel primo parametro, non importano i nomi;
 * se i tipi sono diversi il valore viene **convertito** (come nelle conversioni del Capitolo 8): passando un `int` a un parametro `double` il valore diventa `double`;
-* gli argomenti sono **espressioni**: `somma(2 * x, y - 1)` è valida, ed è anche valida la composizione `massimo(a, massimo(b, c))`, che trova il maggiore di tre numeri.
+* gli argomenti sono **espressioni**: `sum(2 * x, y - 1)` è valida, ed è anche valida la composizione `maximum(a, maximum(b, c))`, che trova il maggiore di tre numeri.
 
 ### `return`
 
 `return` fa due cose: **termina subito** la funzione e consegna un valore. Una funzione può avere più `return`: quando se ne esegue uno, le istruzioni successive non vengono eseguite. Riprendiamo la ricerca dei numeri primi della sezione 11.5, come funzione che restituisce 1 (vero) o 0 (falso):
 
 ```c
-int e_primo(int n) {
+int is_prime(int n) {
     int d;
 
     if (n < 2)
@@ -192,7 +194,7 @@ int e_primo(int n) {
 }
 ```
 
-Non serve più il flag del Capitolo 11: appena si trova un divisore, `return 0` esce dalla funzione e dal ciclo. Il `main` la usa come una condizione: `if (e_primo(x))`. In una funzione `void` si può scrivere `return;` senza valore per uscire in anticipo.
+Non serve più il flag del Capitolo 11: appena si trova un divisore, `return 0` esce dalla funzione e dal ciclo. Il `main` la usa come una condizione: `if (is_prime(x))`. In una funzione `void` si può scrivere `return;` senza valore per uscire in anticipo.
 
 > **Un valore restituito si può ignorare.** `printf` restituisce il numero di caratteri stampati, e nessuno lo usa. Se invece una funzione calcola un risultato e il chiamante non lo usa, di solito è un errore: il lavoro è andato perso.
 
@@ -201,7 +203,7 @@ Non serve più il flag del Capitolo 11: appena si trova un divisore, `return 0` 
 **1. Dimenticare il `return`.**
 
 ```c
-int doppio(int n) {
+int twice(int n) {
     n * 2;
 }
 ```
@@ -213,32 +215,32 @@ warning: control reaches end of non-void function [-Wreturn-type]
 
 `n * 2;` calcola un valore e lo butta via; la funzione finisce senza restituire niente, e il chiamante riceve un valore casuale. Compilare con `-Wall` serve proprio a vedere questi avvisi: **nessun avviso** deve restare.
 
-**2. Chiamare una funzione senza averla dichiarata.** Se `quadrato(5)` compare nel `main` e la definizione sta dopo, senza prototipo:
+**2. Chiamare una funzione senza averla dichiarata.** Se `square(5)` compare nel `main` e la definizione sta dopo, senza prototipo:
 
 ```text
-warning: implicit declaration of function 'quadrato' [-Wimplicit-function-declaration]
+warning: implicit declaration of function 'square' [-Wimplicit-function-declaration]
 ```
 
-**3. Numero sbagliato di argomenti.** `somma(3)` per una funzione con due parametri:
+**3. Numero sbagliato di argomenti.** `sum(3)` per una funzione con due parametri:
 
 ```text
-error: too few arguments to function 'somma'
+error: too few arguments to function 'sum'
 ```
 
-**4. Mettere il tipo nella chiamata.** `somma(int x, y)` è la sintassi di una definizione, non di una chiamata: nella chiamata si scrivono solo i valori.
+**4. Mettere il tipo nella chiamata.** `sum(int x, y)` è la sintassi di una definizione, non di una chiamata: nella chiamata si scrivono solo i valori.
 
 **5. Un solo risultato.** Una funzione restituisce **al più un valore**. Se ne servono due (il quoziente *e* il resto di una divisione) il `return` non basta: servono i puntatori, che vedremo nella sezione 13.7.
 
-**6. Prototipo e definizione diversi.** Il prototipo promette `int media(int a, int b);`, ma poi la definizione comincia con `double media(int a, int b)`:
+**6. Prototipo e definizione diversi.** Il prototipo promette `int mean(int a, int b);`, ma poi la definizione comincia con `double mean(int a, int b)`:
 
 ```text
-error: conflicting types for 'media'
-note: previous declaration of 'media' was here
+error: conflicting types for 'mean'
+note: previous declaration of 'mean' was here
 ```
 
 Il compilatore ha già usato il prototipo per tradurre le chiamate e trova una definizione che non gli corrisponde. Si corregge rendendo uguali le due righe: tipo del risultato, numero e tipi dei parametri. Lo stesso errore compare quando una funzione dichiarata `int` viene definita `void`, o viceversa.
 
-**7. Nomi dei parametri mancanti nella definizione.** `int somma(int, int b) { … }`:
+**7. Nomi dei parametri mancanti nella definizione.** `int sum(int, int b) { … }`:
 
 ```text
 error: parameter name omitted
@@ -261,17 +263,17 @@ Proviamo a scrivere una funzione che scambia due numeri.
 ```c
 #include <stdio.h>
 
-void scambia(int a, int b);
+void swap(int a, int b);
 
 int main(void) {
     int x = 3, y = 5;
 
-    scambia(x, y);
+    swap(x, y);
     printf("fuori: %d %d\n", x, y);
     return 0;
 }
 
-void scambia(int a, int b) {
+void swap(int a, int b) {
     int t;
 
     t = a;
@@ -286,18 +288,18 @@ dentro: 5 3
 fuori: 3 5
 ```
 
-Dentro la funzione lo scambio è riuscito; fuori no. Il motivo è il **passaggio per valore**: quando si chiama `scambia(x, y)`, i valori di `x` e `y` vengono **copiati** in `a` e `b`, che sono variabili nuove, distinte da quelle del `main`. Lo scambio avviene tra le copie, e alla fine della funzione le copie spariscono.
+Dentro la funzione lo scambio è riuscito; fuori no. Il motivo è il **passaggio per valore**: quando si chiama `swap(x, y)`, i valori di `x` e `y` vengono **copiati** in `a` e `b`, che sono variabili nuove, distinte da quelle del `main`. Lo scambio avviene tra le copie, e alla fine della funzione le copie spariscono.
 
 | Variabile | Appartiene a | Valore prima | Valore dopo lo scambio |
 |---|---|---|---|
 | `x` | `main` | 3 | 3 |
 | `y` | `main` | 5 | 5 |
-| `a` | `scambia` | 3 (copia di `x`) | 5 |
-| `b` | `scambia` | 5 (copia di `y`) | 3 |
+| `a` | `swap` | 3 (copia di `x`) | 5 |
+| `b` | `swap` | 5 (copia di `y`) | 3 |
 
-La figura mostra la **pila** (sezione 13.3) nei tre momenti. Ogni chiamata ha il suo blocco di memoria, disegnato come una fascia: a sinistra c'è la chiamata, con i valori passati, dentro le variabili. `a` e `b` sono variabili **diverse** da `x` e `y`, in un'altra fascia; quando `scambia` termina, la sua fascia viene eliminata (è barrata) e `x` e `y` non sono cambiate.
+La figura mostra la **pila** (sezione 13.3) nei tre momenti. Ogni chiamata ha il suo blocco di memoria, disegnato come una fascia: a sinistra c'è la chiamata, con i valori passati, dentro le variabili. `a` e `b` sono variabili **diverse** da `x` e `y`, in un'altra fascia; quando `swap` termina, la sua fascia viene eliminata (è barrata) e `x` e `y` non sono cambiate.
 
-![La pila durante scambia(3, 5): a e b sono copie di x e y; lo scambio avviene tra le copie, che spariscono al ritorno](../immagini/cap13_pila_scambia_valore.png)
+![La pila durante swap(3, 5): a e b sono copie di x e y; lo scambio avviene tra le copie, che spariscono al ritorno](../immagini/cap13_pila_scambia_valore.png)
 
 Questa è una **protezione**: una funzione non può rovinare per errore le variabili di chi la chiama. Ma è anche un limite: con il solo `return` una funzione restituisce un solo valore e non può modificare le variabili del `main`. Come fa allora `scanf` a scrivere dentro `x`? Perché riceve non il valore, ma l'**indirizzo** di `x` (è il significato di `&x`). Lo vedremo nelle sezioni 13.6 e 13.7. Prima, però, vogliamo capire che cosa succede esattamente in memoria a ogni chiamata.
 
@@ -335,25 +337,25 @@ Seguiamo un programma con tre funzioni:
 ```c
 #include <stdio.h>
 
-int doppio(int x);
-int somma_doppi(int a, int b);
+int twice(int x);
+int sum_doubles(int a, int b);
 
 int main(void) {
     int r;
 
-    r = somma_doppi(3, 4);
+    r = sum_doubles(3, 4);
     printf("risultato %d\n", r);
     return 0;
 }
 
-int somma_doppi(int a, int b) {
+int sum_doubles(int a, int b) {
     int s;
 
-    s = doppio(a) + doppio(b);
+    s = twice(a) + twice(b);
     return s;
 }
 
-int doppio(int x) {
+int twice(int x) {
     return x * 2;
 }
 ```
@@ -365,27 +367,27 @@ risultato 14
 | Passo | Che cosa succede | La pila (dal basso verso l'alto) |
 |---|---|---|
 | 1 | parte `main` | `main` (r = ?) |
-| 2 | `main` chiama `somma_doppi(3, 4)` | `main`, `somma_doppi` (a = 3, b = 4, s = ?) |
-| 3 | `somma_doppi` chiama `doppio(3)` | `main`, `somma_doppi`, `doppio` (x = 3) |
-| 4 | `doppio` restituisce 6: il suo RDA sparisce | `main`, `somma_doppi` |
-| 5 | `somma_doppi` chiama `doppio(4)` | `main`, `somma_doppi`, `doppio` (x = 4) |
-| 6 | `doppio` restituisce 8: il suo RDA sparisce | `main`, `somma_doppi` (s = 14 dopo la somma) |
-| 7 | `somma_doppi` restituisce 14 | `main` (r = 14) |
+| 2 | `main` chiama `sum_doubles(3, 4)` | `main`, `sum_doubles` (a = 3, b = 4, s = ?) |
+| 3 | `sum_doubles` chiama `twice(3)` | `main`, `sum_doubles`, `twice` (x = 3) |
+| 4 | `twice` restituisce 6: il suo RDA sparisce | `main`, `sum_doubles` |
+| 5 | `sum_doubles` chiama `twice(4)` | `main`, `sum_doubles`, `twice` (x = 4) |
+| 6 | `twice` restituisce 8: il suo RDA sparisce | `main`, `sum_doubles` (s = 14 dopo la somma) |
+| 7 | `sum_doubles` restituisce 14 | `main` (r = 14) |
 
 La figura mostra la pila al passo 3:
 
-![La pila delle chiamate mentre doppio(3) è in esecuzione](../immagini/cap13_pila_chiamate.png)
+![La pila delle chiamate mentre twice(3) è in esecuzione](../immagini/cap13_pila_chiamate.png)
 
 Dove si trova la pila? Nella figura seguente la memoria del programma è disegnata come una **mappa**: ogni quadretto è un **byte** e ogni riga ne contiene 16. L'indirizzo di un quadretto si legge come nella tabella ASCII del Capitolo 8: si accosta l'intestazione della **riga** (la parte alta, a sinistra) alla cifra della **colonna** (la parte bassa, in alto). Gli indirizzi bassi stanno in alto. Si vedono i quattro segmenti: il codice, con la stringa costante `"risultato %d
 "` (14 byte, compreso il terminatore), i dati statici (vuoti: il programma non ha variabili globali), lo heap e la pila con i tre RDA del passo 3, che occupano i 56 byte calcolati più avanti in «Quanto è grande un RDA». La pila parte dagli indirizzi alti e cresce verso quelli bassi: nella mappa, verso l'alto.
 
-![Mappa della memoria del programma somma_doppi: segmento codice, dati, heap e pila con i tre RDA del passo 3](../immagini/cap13_mappa_segmenti.png)
+![Mappa della memoria del programma sum_doubles: segmento codice, dati, heap e pila con i tre RDA del passo 3](../immagini/cap13_mappa_segmenti.png)
 
 Questo spiega tre fatti già incontrati:
 
-* ogni chiamata ha le **sue** variabili: la `x` di `doppio` non c'entra con altre variabili chiamate `x`;
-* le variabili locali **spariscono** quando la funzione termina, e per questo `scambia` non poteva modificare `x` e `y`;
-* l'**indirizzo di ritorno** dice dove riprendere: lo stesso `doppio` viene chiamato da due punti diversi e torna sempre al punto giusto.
+* ogni chiamata ha le **sue** variabili: la `x` di `twice` non c'entra con altre variabili chiamate `x`;
+* le variabili locali **spariscono** quando la funzione termina, e per questo `swap` non poteva modificare `x` e `y`;
+* l'**indirizzo di ritorno** dice dove riprendere: lo stesso `twice` viene chiamato da due punti diversi e torna sempre al punto giusto.
 
 > ### 📘 Approfondimento – Vedere la pila
 >
@@ -394,16 +396,16 @@ Questo spiega tre fatti già incontrati:
 > ```c
 > #include <stdio.h>
 >
-> int doppio(int x) {
->     printf("  doppio:      x a %p\n", (void *)&x);
+> int twice(int x) {
+>     printf("  twice:       x a %p\n", (void *)&x);
 >     return x * 2;
 > }
 >
-> int somma_doppi(int a, int b) {
+> int sum_doubles(int a, int b) {
 >     int s;
 >
->     printf("  somma_doppi: a a %p\n", (void *)&a);
->     s = doppio(a) + doppio(b);
+>     printf("  sum_doubles: a a %p\n", (void *)&a);
+>     s = twice(a) + twice(b);
 >     return s;
 > }
 >
@@ -411,7 +413,7 @@ Questo spiega tre fatti già incontrati:
 >     int r;
 >
 >     printf("  main:        r a %p\n", (void *)&r);
->     r = somma_doppi(3, 4);
+>     r = sum_doubles(3, 4);
 >     printf("risultato %d\n", r);
 >     return 0;
 > }
@@ -421,13 +423,13 @@ Questo spiega tre fatti già incontrati:
 >
 > ```text
 >   main:        r a 000000000061fe4c
->   somma_doppi: a a 000000000061fe20
->   doppio:      x a 000000000061fdd0
->   doppio:      x a 000000000061fdd0
+>   sum_doubles: a a 000000000061fe20
+>   twice:       x a 000000000061fdd0
+>   twice:       x a 000000000061fdd0
 > risultato 14
 > ```
 >
-> Gli indirizzi **scendono**: ogni RDA nuovo si trova a un indirizzo più basso di quello del chiamante (su questi computer la pila cresce verso gli indirizzi bassi). E le due chiamate a `doppio` usano **lo stesso indirizzo**: il primo RDA è sparito e il secondo ha riutilizzato lo stesso posto.
+> Gli indirizzi **scendono**: ogni RDA nuovo si trova a un indirizzo più basso di quello del chiamante (su questi computer la pila cresce verso gli indirizzi bassi). E le due chiamate a `twice` usano **lo stesso indirizzo**: il primo RDA è sparito e il secondo ha riutilizzato lo stesso posto.
 
 ### Quanto è grande un RDA
 
@@ -446,18 +448,18 @@ Usiamo un **modello** di computer a 64 bit con queste dimensioni:
 | `double`, `long long` | 8 |
 | un indirizzo: un puntatore (sezione 13.6) o l'indirizzo di ritorno | 8 |
 
-Il programma di `somma_doppi`:
+Il programma di `sum_doubles`:
 
 | Funzione | Parametri | Locali | Valore di ritorno | Indirizzo di ritorno | Totale |
 |---|---|---|---|---|---:|
 | `main` | nessuno: 0 | `r`: 4 | `int`: 4 | 8 | 16 |
-| `somma_doppi` | `a`, `b`: 2 · 4 = 8 | `s`: 4 | `int`: 4 | 8 | 24 |
-| `doppio` | `x`: 4 | nessuna: 0 | `int`: 4 | 8 | 16 |
+| `sum_doubles` | `a`, `b`: 2 · 4 = 8 | `s`: 4 | `int`: 4 | 8 | 24 |
+| `twice` | `x`: 4 | nessuna: 0 | `int`: 4 | 8 | 16 |
 
 Al passo 3 la pila contiene i tre RDA: 16 + 24 + 16 = **56 byte**. Altri due esempi:
 
 ```c
-void stampa_riga(char c, int n) {
+void print_line(char c, int n) {
     int i;
 
     for (i = 0; i < n; i++)
@@ -465,7 +467,7 @@ void stampa_riga(char c, int n) {
     putchar('\n');
 }
 
-double media3(double a, double b, double c) {
+double mean3(double a, double b, double c) {
     double m;
 
     m = (a + b + c) / 3;
@@ -473,8 +475,8 @@ double media3(double a, double b, double c) {
 }
 ```
 
-* `stampa_riga`: parametri 1 + 4 = 5, locale `i` 4, nessun valore di ritorno (è una procedura), indirizzo di ritorno 8: **17 byte**;
-* `media3`: parametri 3 · 8 = 24, locale `m` 8, valore di ritorno `double` 8, indirizzo di ritorno 8: **48 byte**.
+* `print_line`: parametri 1 + 4 = 5, locale `i` 4, nessun valore di ritorno (è una procedura), indirizzo di ritorno 8: **17 byte**;
+* `mean3`: parametri 3 · 8 = 24, locale `m` 8, valore di ritorno `double` 8, indirizzo di ritorno 8: **48 byte**.
 
 Alcuni fatti che seguono da questo modello:
 
@@ -490,26 +492,26 @@ Il modello è una semplificazione: il compilatore vero aggiunge spazio per i reg
 Un ristorante calcola il conto con queste funzioni:
 
 ```c
-int con_servizio(int importo) {
-    return importo + importo / 10;
+int with_service(int amount) {
+    return amount + amount / 10;
 }
 
-int totale(int primo, int secondo) {
+int total(int first, int second) {
     int p, s;
 
-    p = con_servizio(primo);
-    s = con_servizio(secondo);
+    p = with_service(first);
+    s = with_service(second);
     return p + s;
 }
 ```
 
-Il `main` chiama `totale(20, 30)`.
+Il `main` chiama `total(20, 30)`.
 
 1. Elenca **in ordine** tutte le chiamate e tutti i ritorni, con i valori restituiti.
-2. Disegna la pila nel momento in cui `con_servizio(30)` sta per restituire il suo valore: quali RDA ci sono e che cosa contengono (parametri, variabili locali)?
-3. Quante volte viene creato un RDA per `con_servizio` durante l'esecuzione? Quando sparisce il primo?
+2. Disegna la pila nel momento in cui `with_service(30)` sta per restituire il suo valore: quali RDA ci sono e che cosa contengono (parametri, variabili locali)?
+3. Quante volte viene creato un RDA per `with_service` durante l'esecuzione? Quando sparisce il primo?
 4. Quanti RDA al massimo sono presenti contemporaneamente nella pila, `main` compreso?
-5. Con il modello della sezione (`int` 4 byte, indirizzi 8 byte) calcola la dimensione dell'RDA di `con_servizio` e di `totale`, indicando i singoli termini. Quanti byte occupa la pila nel momento del punto 2, se l'RDA di `main` è di 16 byte?
+5. Con il modello della sezione (`int` 4 byte, indirizzi 8 byte) calcola la dimensione dell'RDA di `with_service` e di `total`, indicando i singoli termini. Quanti byte occupa la pila nel momento del punto 2, se l'RDA di `main` è di 16 byte?
 
 ## 13.4 Funzioni ricorsive
 
@@ -535,19 +537,19 @@ altrimenti
 Il fattoriale si definisce già in modo ricorsivo: 0! = 1 e n! = n · (n − 1)!.
 
 ```c
-int fattoriale(int n) {
+int factorial(int n) {
     if (n <= 1)
         return 1;                    // caso base
-    return n * fattoriale(n - 1);    // passo ricorsivo
+    return n * factorial(n - 1);    // passo ricorsivo
 }
 ```
 
-Il calcolo di `fattoriale(4)` si espande fino al caso base e poi si risolve all'indietro:
+Il calcolo di `factorial(4)` si espande fino al caso base e poi si risolve all'indietro:
 
 ```text
-fattoriale(4) = 4 * fattoriale(3)
-              = 4 * (3 * fattoriale(2))
-              = 4 * (3 * (2 * fattoriale(1)))
+factorial(4) = 4 * factorial(3)
+              = 4 * (3 * factorial(2))
+              = 4 * (3 * (2 * factorial(1)))
               = 4 * (3 * (2 * 1))              <- caso base
               = 4 * (3 * 2)
               = 4 * 6
@@ -561,71 +563,71 @@ La calcolatrice ha altre operazioni che si prestano alla ricorsione.
 ```c
 #include <stdio.h>
 
-int fattoriale(int n);
-int potenza(int base, int esp);
-int somma_cifre(int n);
-int mcd(int a, int b);
-void stampa_binario(unsigned int n);
+int factorial(int n);
+int power(int base, int expo);
+int digit_sum(int n);
+int gcd(int a, int b);
+void print_binary(unsigned int n);
 
 int main(void) {
-    printf("fattoriale(5) = %d\n", fattoriale(5));
-    printf("potenza(2, 10) = %d\n", potenza(2, 10));
-    printf("somma_cifre(2026) = %d\n", somma_cifre(2026));
-    printf("mcd(84, 36) = %d\n", mcd(84, 36));
+    printf("factorial(5) = %d\n", factorial(5));
+    printf("power(2, 10) = %d\n", power(2, 10));
+    printf("digit_sum(2026) = %d\n", digit_sum(2026));
+    printf("gcd(84, 36) = %d\n", gcd(84, 36));
     printf("13 in binario = ");
-    stampa_binario(13);
+    print_binary(13);
     printf("\n");
     return 0;
 }
 
-int fattoriale(int n) {
+int factorial(int n) {
     if (n <= 1)
         return 1;
-    return n * fattoriale(n - 1);
+    return n * factorial(n - 1);
 }
 
-int potenza(int base, int esp) {
-    if (esp == 0)
+int power(int base, int expo) {
+    if (expo == 0)
         return 1;
-    return base * potenza(base, esp - 1);
+    return base * power(base, expo - 1);
 }
 
-int somma_cifre(int n) {
+int digit_sum(int n) {
     if (n < 10)
         return n;
-    return n % 10 + somma_cifre(n / 10);
+    return n % 10 + digit_sum(n / 10);
 }
 
-int mcd(int a, int b) {
+int gcd(int a, int b) {
     if (b == 0)
         return a;
-    return mcd(b, a % b);
+    return gcd(b, a % b);
 }
 
-void stampa_binario(unsigned int n) {
+void print_binary(unsigned int n) {
     if (n > 1)
-        stampa_binario(n / 2);
+        print_binary(n / 2);
     putchar('0' + n % 2);
 }
 ```
 
 ```text
-fattoriale(5) = 120
-potenza(2, 10) = 1024
-somma_cifre(2026) = 10
-mcd(84, 36) = 12
+factorial(5) = 120
+power(2, 10) = 1024
+digit_sum(2026) = 10
+gcd(84, 36) = 12
 13 in binario = 1101
 ```
 
 | Funzione | Caso base | Passo ricorsivo |
 |---|---|---|
-| `fattoriale(n)` | `n <= 1` → 1 | `n * fattoriale(n - 1)` |
-| `potenza(b, e)` | `e == 0` → 1 | `b * potenza(b, e - 1)` |
-| `somma_cifre(n)` | `n < 10` → `n` | ultima cifra + `somma_cifre(n / 10)` |
-| `mcd(a, b)` | `b == 0` → `a` | `mcd(b, a % b)` (Euclide, sezione 11.9) |
-| `stampa_binario(n)` | `n <= 1` | prima `stampa_binario(n / 2)`, poi la cifra `n % 2` |
+| `factorial(n)` | `n <= 1` → 1 | `n * factorial(n - 1)` |
+| `power(b, e)` | `e == 0` → 1 | `b * power(b, e - 1)` |
+| `digit_sum(n)` | `n < 10` → `n` | ultima cifra + `digit_sum(n / 10)` |
+| `gcd(a, b)` | `b == 0` → `a` | `gcd(b, a % b)` (Euclide, sezione 11.9) |
+| `print_binary(n)` | `n <= 1` | prima `print_binary(n / 2)`, poi la cifra `n % 2` |
 
-L'ultimo esempio risolve un problema della sezione 11.8: il metodo delle divisioni successive produce le cifre binarie dall'ultima alla prima, cioè **al contrario**, e senza array non si poteva rovesciarle. Con la ricorsione la chiamata `stampa_binario(n / 2)` stampa **prima** tutte le cifre di peso maggiore e solo dopo la funzione stampa la propria: l'ordine è quello giusto, senza fare niente.
+L'ultimo esempio risolve un problema della sezione 11.8: il metodo delle divisioni successive produce le cifre binarie dall'ultima alla prima, cioè **al contrario**, e senza array non si poteva rovesciarle. Con la ricorsione la chiamata `print_binary(n / 2)` stampa **prima** tutte le cifre di peso maggiore e solo dopo la funzione stampa la propria: l'ordine è quello giusto, senza fare niente.
 
 ### Stampare prima o dopo la chiamata
 
@@ -634,24 +636,24 @@ La posizione della `printf` rispetto alla chiamata ricorsiva cambia il risultato
 ```c
 #include <stdio.h>
 
-void conta_su(int n) {
+void count_up(int n) {
     if (n > 0) {
-        conta_su(n - 1);
+        count_up(n - 1);
         printf("%d ", n);
     }
 }
 
-void conta_giu(int n) {
+void count_down(int n) {
     if (n > 0) {
         printf("%d ", n);
-        conta_giu(n - 1);
+        count_down(n - 1);
     }
 }
 
 int main(void) {
-    conta_su(5);
+    count_up(5);
     printf("\n");
-    conta_giu(5);
+    count_down(5);
     printf("\n");
     return 0;
 }
@@ -662,7 +664,7 @@ int main(void) {
 5 4 3 2 1 
 ```
 
-In `conta_giu` la stampa è **prima** della chiamata, quindi avviene durante l'**espansione**: i numeri escono nell'ordine in cui le chiamate scendono. In `conta_su` la stampa è **dopo**, quindi avviene durante la **sostituzione**, quando la pila si svuota: i numeri escono in ordine inverso. La pila è una memoria «ultimo arrivato, primo ad uscire», e la ricorsione la sfrutta.
+In `count_down` la stampa è **prima** della chiamata, quindi avviene durante l'**espansione**: i numeri escono nell'ordine in cui le chiamate scendono. In `count_up` la stampa è **dopo**, quindi avviene durante la **sostituzione**, quando la pila si svuota: i numeri escono in ordine inverso. La pila è una memoria «ultimo arrivato, primo ad uscire», e la ricorsione la sfrutta.
 
 ### La riga letta al contrario
 
@@ -671,18 +673,18 @@ Un problema classico: leggere una riga di testo e stamparla **al contrario** (da
 ```c
 #include <stdio.h>
 
-void inverti(void) {
+void reverse(void) {
     int c;
 
     c = getchar();
     if (c != '\n' && c != EOF) {
-        inverti();
+        reverse();
         putchar(c);
     }
 }
 
 int main(void) {
-    inverti();
+    reverse();
     putchar('\n');
     return 0;
 }
@@ -695,47 +697,47 @@ OUTPUT
 ocra
 ```
 
-Il caso base è l'a capo (o la fine dell'input, `EOF`: senza questo controllo, a input finito la funzione si richiamerebbe all'infinito): la funzione non fa niente e la pila comincia a svuotarsi. Digitando `arco`, si creano quattro RDA, ognuno con la sua `c` (`'a'`, `'r'`, `'c'`, `'o'`); poi i ritorni stampano `o`, `c`, `r`, `a`. È lo stesso trucco di `stampa_binario`: la stampa sta **dopo** la chiamata.
+Il caso base è l'a capo (o la fine dell'input, `EOF`: senza questo controllo, a input finito la funzione si richiamerebbe all'infinito): la funzione non fa niente e la pila comincia a svuotarsi. Digitando `arco`, si creano quattro RDA, ognuno con la sua `c` (`'a'`, `'r'`, `'c'`, `'o'`); poi i ritorni stampano `o`, `c`, `r`, `a`. È lo stesso trucco di `print_binary`: la stampa sta **dopo** la chiamata.
 
 ### La ricorsione sulla pila
 
-Che cosa succede in memoria con `fattoriale(4)`? Ogni chiamata crea un RDA nuovo (sezione 13.3), che aspetta il risultato della chiamata successiva. Aggiungendo una stampa all'inizio della funzione si vede la **discesa**:
+Che cosa succede in memoria con `factorial(4)`? Ogni chiamata crea un RDA nuovo (sezione 13.3), che aspetta il risultato della chiamata successiva. Aggiungendo una stampa all'inizio della funzione si vede la **discesa**:
 
 ```text
-fattoriale(4)
-  fattoriale(3)
-    fattoriale(2)
-      fattoriale(1)
+factorial(4)
+  factorial(3)
+    factorial(2)
+      factorial(1)
 risultato 24
 ```
 
 | Chiamata | Aspetta | Restituisce |
 |---|---|---|
-| `fattoriale(4)` | `4 * fattoriale(3)` | 24 |
-| `fattoriale(3)` | `3 * fattoriale(2)` | 6 |
-| `fattoriale(2)` | `2 * fattoriale(1)` | 2 |
-| `fattoriale(1)` | niente: è il caso base | 1 |
+| `factorial(4)` | `4 * factorial(3)` | 24 |
+| `factorial(3)` | `3 * factorial(2)` | 6 |
+| `factorial(2)` | `2 * factorial(1)` | 2 |
+| `factorial(1)` | niente: è il caso base | 1 |
 
-La pila **cresce** fino al caso base, con quattro RDA di `fattoriale` più quello di `main`; poi i ritorni **svuotano** la pila in ordine inverso, e ogni RDA, risvegliato, completa la moltiplicazione che aspettava. Ogni chiamata ha il **suo** `n`: sono quattro variabili diverse, ciascuna nel proprio RDA. Con il modello della sezione 13.3 ogni RDA di `fattoriale` misura 4 (`n`) + 4 (valore di ritorno) + 8 (indirizzo di ritorno) = 16 byte: al massimo della discesa la funzione occupa 4 · 16 = 64 byte, e `fattoriale(1000)` ne occuperebbe 16 000. La memoria usata dalla ricorsione cresce con la **profondità**.
+La pila **cresce** fino al caso base, con quattro RDA di `factorial` più quello di `main`; poi i ritorni **svuotano** la pila in ordine inverso, e ogni RDA, risvegliato, completa la moltiplicazione che aspettava. Ogni chiamata ha il **suo** `n`: sono quattro variabili diverse, ciascuna nel proprio RDA. Con il modello della sezione 13.3 ogni RDA di `factorial` misura 4 (`n`) + 4 (valore di ritorno) + 8 (indirizzo di ritorno) = 16 byte: al massimo della discesa la funzione occupa 4 · 16 = 64 byte, e `factorial(1000)` ne occuperebbe 16 000. La memoria usata dalla ricorsione cresce con la **profondità**.
 
 Le due fasi hanno un nome:
 
 * **espansione:** la funzione richiama sé stessa finché raggiunge il caso base, e la pila cresce;
 * **sostituzione:** dal caso base in poi, la soluzione si ricostruisce **all'indietro**: ogni RDA riceve il valore restituito dalla chiamata sopra di lui, completa il calcolo e sparisce.
 
-La figura mostra i fotogrammi di `fattoriale(4)` (in programma, la funzione si chiama `fact`): nella prima riga l'espansione, nella seconda la sostituzione. In ogni fotogramma la pila cresce verso l'alto.
+La figura mostra i fotogrammi di `factorial(4)`, chiamata dal `main` con la variabile `num`: nella prima riga l'espansione, nella seconda la sostituzione. In ogni fotogramma la pila cresce verso l'alto.
 
-![I fotogrammi della pila di fattoriale(4): espansione e sostituzione](../immagini/cap13_fattoriale_fotogrammi.png)
+![I fotogrammi della pila di factorial(4): espansione e sostituzione](../immagini/cap13_fattoriale_fotogrammi.png)
 
 ### Fibonacci e il costo della ricorsione
 
 Il termine di Fibonacci si definisce in modo ricorsivo: F(1) = F(2) = 1 e F(n) = F(n − 1) + F(n − 2). La funzione si scrive in tre righe:
 
 ```c
-int fib_ric(int n) {
+int fib_rec(int n) {
     if (n <= 2)
         return 1;
-    return fib_ric(n - 1) + fib_ric(n - 2);
+    return fib_rec(n - 1) + fib_rec(n - 2);
 }
 ```
 
@@ -762,10 +764,10 @@ Il numero di chiamate è `2 * fib(n) - 1`, e cresce quanto `fib(n)`: `fib(25)` n
 #include <stdio.h>
 #include <time.h>
 
-int fib_ric(int n) {
+int fib_rec(int n) {
     if (n <= 2)
         return 1;
-    return fib_ric(n - 1) + fib_ric(n - 2);
+    return fib_rec(n - 1) + fib_rec(n - 2);
 }
 
 long long fib_iter(int n) {
@@ -781,17 +783,17 @@ long long fib_iter(int n) {
 }
 
 int main(void) {
-    clock_t inizio, fine;
+    clock_t start, end;
     int n = 40;
 
-    inizio = clock();
-    printf("ricorsiva: %d\n", fib_ric(n));
-    fine = clock();
-    printf("tempo: %.3f s\n", (double)(fine - inizio) / CLOCKS_PER_SEC);
-    inizio = clock();
+    start = clock();
+    printf("ricorsiva: %d\n", fib_rec(n));
+    end = clock();
+    printf("tempo: %.3f s\n", (double)(end - start) / CLOCKS_PER_SEC);
+    start = clock();
     printf("iterativa: %lld\n", fib_iter(n));
-    fine = clock();
-    printf("tempo: %.3f s\n", (double)(fine - inizio) / CLOCKS_PER_SEC);
+    end = clock();
+    printf("tempo: %.3f s\n", (double)(end - start) / CLOCKS_PER_SEC);
     return 0;
 }
 ```
@@ -811,23 +813,23 @@ Il ciclo esegue 38 passi; la ricorsione, 204 milioni di chiamate. **Ricorsivo no
 
 Un gioco da tavolo ha tre perni, numerati 1, 2 e 3. Sul perno 1 sono infilati `n` dischi di diametro decrescente, il più grande in basso. Bisogna portarli tutti sul perno 2, rispettando le regole: si sposta **un solo disco alla volta**, solo quello **in cima** a un perno, e **mai un disco più grande sopra uno più piccolo**. Il perno 3 serve da appoggio.
 
-Il problema sembra difficile, ma ha una soluzione ricorsiva di tre righe. Per spostare `n` dischi dal perno `da` al perno `a`, usando `via` come appoggio:
+Il problema sembra difficile, ma ha una soluzione ricorsiva di tre righe. Per spostare `n` dischi dal perno `from` al perno `to`, usando `aux` come appoggio:
 
-1. sposta `n - 1` dischi da `da` a `via` (è lo stesso problema, con un disco in meno);
-2. sposta il disco più grande da `da` a `a` (una mossa sola);
-3. sposta i `n - 1` dischi da `via` ad `a` (di nuovo lo stesso problema).
+1. sposta `n - 1` dischi da `from` a `aux` (è lo stesso problema, con un disco in meno);
+2. sposta il disco più grande da `from` a `to` (una mossa sola);
+3. sposta i `n - 1` dischi da `aux` a `to` (di nuovo lo stesso problema).
 
 Il caso base è **nessun disco**: non c'è niente da spostare. Nota che a ogni livello i tre perni cambiano di ruolo: per questo nella funzione sono parametri.
 
 ```c
 #include <stdio.h>
 
-void hanoi(int n, int da, int a, int via) {
+void hanoi(int n, int from, int to, int aux) {
     if (n == 0)
         return;
-    hanoi(n - 1, da, via, a);
-    printf("disco %d: perno %d -> perno %d\n", n, da, a);
-    hanoi(n - 1, via, a, da);
+    hanoi(n - 1, from, aux, to);
+    printf("disco %d: perno %d -> perno %d\n", n, from, to);
+    hanoi(n - 1, aux, to, from);
 }
 
 int main(void) {
@@ -859,27 +861,27 @@ Finora la funzione chiamava sé stessa: è la ricorsione **diretta**. Nella rico
 ```c
 #include <stdio.h>
 
-int e_pari(int n);
-int e_dispari(int n);
+int is_even(int n);
+int is_odd(int n);
 
 int main(void) {
     int n;
 
     for (n = 0; n <= 5; n++)
-        printf("%d: pari %d, dispari %d\n", n, e_pari(n), e_dispari(n));
+        printf("%d: pari %d, dispari %d\n", n, is_even(n), is_odd(n));
     return 0;
 }
 
-int e_pari(int n) {
+int is_even(int n) {
     if (n == 0)
         return 1;
-    return e_dispari(n - 1);
+    return is_odd(n - 1);
 }
 
-int e_dispari(int n) {
+int is_odd(int n) {
     if (n == 0)
         return 0;
-    return e_pari(n - 1);
+    return is_even(n - 1);
 }
 ```
 
@@ -892,19 +894,19 @@ int e_dispari(int n) {
 5: pari 0, dispari 1
 ```
 
-`e_pari(3)` chiama `e_dispari(2)`, che chiama `e_pari(1)`, che chiama `e_dispari(0)`: il caso base restituisce 0, e il valore risale la catena. Nella pila si alternano gli RDA delle due funzioni. Qui i **prototipi** sono indispensabili: comunque si ordinino le definizioni, una delle due funzioni chiama l'altra prima che il compilatore ne abbia visto la definizione. (Per sapere se un numero è pari basta `n % 2`: l'esempio serve solo a mostrare il meccanismo.)
+`is_even(3)` chiama `is_odd(2)`, che chiama `is_even(1)`, che chiama `is_odd(0)`: il caso base restituisce 0, e il valore risale la catena. Nella pila si alternano gli RDA delle due funzioni. Qui i **prototipi** sono indispensabili: comunque si ordinino le definizioni, una delle due funzioni chiama l'altra prima che il compilatore ne abbia visto la definizione. (Per sapere se un numero è pari basta `n % 2`: l'esempio serve solo a mostrare il meccanismo.)
 
 ### Quando la ricorsione non finisce
 
 Se il caso base manca, o il passo non si avvicina al caso base, le chiamate non finiscono mai e ogni chiamata aggiunge un RDA alla pila, che è limitata:
 
 ```c
-int conta(int n) {
-    return conta(n + 1) + 1;     // manca il caso base!
+int count(int n) {
+    return count(n + 1) + 1;     // manca il caso base!
 }
 ```
 
-Quando la pila è piena il programma viene fermato dal sistema operativo (*stack overflow*). Con MinGW su Windows il programma termina senza stampare niente, con il codice di errore `0xC00000FD` (nel Prompt dei comandi `echo %errorlevel%` mostra -1073741571). Un errore più sottile: scrivere `if (n == 0)` come caso base del fattoriale. Con `fattoriale(-3)` il passo porta a -4, -5, … e non incontra mai lo 0: il caso base **non è raggiungibile** da tutti i valori in ingresso. Con `n <= 1` il problema non esiste.
+Quando la pila è piena il programma viene fermato dal sistema operativo (*stack overflow*). Con MinGW su Windows il programma termina senza stampare niente, con il codice di errore `0xC00000FD` (nel Prompt dei comandi `echo %errorlevel%` mostra -1073741571). Un errore più sottile: scrivere `if (n == 0)` come caso base del fattoriale. Con `factorial(-3)` il passo porta a -4, -5, … e non incontra mai lo 0: il caso base **non è raggiungibile** da tutti i valori in ingresso. Con `n <= 1` il problema non esiste.
 
 ### Ricorsione o iterazione?
 
@@ -918,19 +920,19 @@ Ogni ricorsione si può riscrivere con un ciclo, e viceversa. Si sceglie la rico
 
 > ### 📘 Approfondimento – La ricorsione in coda
 >
-> Una funzione è **ricorsiva in coda** quando la chiamata ricorsiva è l'**ultima cosa** che fa: dopo il ritorno non resta niente da calcolare. `fattoriale` **non** lo è, perché dopo la chiamata deve ancora moltiplicare per `n`. Si ottiene una versione in coda aggiungendo un parametro che **accumula** il risultato:
+> Una funzione è **ricorsiva in coda** quando la chiamata ricorsiva è l'**ultima cosa** che fa: dopo il ritorno non resta niente da calcolare. `factorial` **non** lo è, perché dopo la chiamata deve ancora moltiplicare per `n`. Si ottiene una versione in coda aggiungendo un parametro che **accumula** il risultato:
 >
 > ```c
 > #include <stdio.h>
 >
-> long long somma(long long n, long long acc) {
+> long long sum(long long n, long long acc) {
 >     if (n == 0)
 >         return acc;
->     return somma(n - 1, acc + n);    // l'ultima istruzione è la chiamata
+>     return sum(n - 1, acc + n);    // l'ultima istruzione è la chiamata
 > }
 >
 > int main(void) {
->     printf("%lld\n", somma(1000000, 0));
+>     printf("%lld\n", sum(1000000, 0));
 >     return 0;
 > }
 > ```
@@ -942,18 +944,18 @@ Ogni ricorsione si può riscrivere con un ciclo, e viceversa. Si sceglie la rico
 ### Errori frequenti
 
 * **Dimenticare il caso base** o farlo irraggiungibile: ricorsione infinita.
-* **Un passo che non si avvicina:** `potenza(base, esp)` che richiama `potenza(base, esp)` con gli stessi valori.
-* **Overflow:** `fattoriale(13)` con `int` vale 1 932 053 504 e non 6 227 020 800 (il tipo non basta, Capitolo 8). Con la ricorsione l'errore si propaga a tutti i livelli.
+* **Un passo che non si avvicina:** `power(base, expo)` che richiama `power(base, expo)` con gli stessi valori.
+* **Overflow:** `factorial(13)` con `int` vale 1 932 053 504 e non 6 227 020 800 (il tipo non basta, Capitolo 8). Con la ricorsione l'errore si propaga a tutti i livelli.
 * **Chiamate doppie senza motivo:** il caso di Fibonacci.
 
 ### Esercizio 13.3 — Il torneo a eliminazione diretta
 
-In un torneo a eliminazione diretta ogni turno dimezza le squadre; se il numero è dispari, una squadra passa il turno senza giocare. La funzione `turni(squadre)` restituisce quanti turni servono per arrivare a un solo vincitore.
+In un torneo a eliminazione diretta ogni turno dimezza le squadre; se il numero è dispari, una squadra passa il turno senza giocare. La funzione `turns(teams)` restituisce quanti turni servono per arrivare a un solo vincitore.
 
-1. Qual è il **caso base**? Quanti turni servono con 1 squadra? Scrivi la relazione tra `turni(n)` e `turni` del numero di squadre del turno successivo (attento alle squadre dispari: con 13 squadre ne passano 7).
+1. Qual è il **caso base**? Quanti turni servono con 1 squadra? Scrivi la relazione tra `turns(n)` e `turns` del numero di squadre del turno successivo (attento alle squadre dispari: con 13 squadre ne passano 7).
 2. Scrivi la funzione ricorsiva, poi una versione con un ciclo. Quale ti sembra più chiara?
-3. Calcola a mano `turni(13)` e disegna la pila nel momento di massima profondità. Quanti RDA ci sono? Con il modello della sezione 13.3, quanti byte occupano gli RDA di `turni` in quel momento? E con 1000 squadre?
-4. Che cosa succederebbe se il caso base fosse `squadre == 0`? Con quali valori il programma non termina?
+3. Calcola a mano `turns(13)` e disegna la pila nel momento di massima profondità. Quanti RDA ci sono? Con il modello della sezione 13.3, quanti byte occupano gli RDA di `turns` in quel momento? E con 1000 squadre?
+4. Che cosa succederebbe se il caso base fosse `teams == 0`? Con quali valori il programma non termina?
 
 ## 13.5 Visibilità e tempo di vita delle variabili
 
@@ -989,28 +991,28 @@ Una locale **nasce** a ogni chiamata e **muore** al ritorno: ogni chiamata la ri
 ```c
 #include <stdio.h>
 
-int prossimo_biglietto(void) {
-    static int numero = 0;
+int next_ticket(void) {
+    static int number = 0;
 
-    numero++;
-    return numero;
+    number++;
+    return number;
 }
 
-int senza_static(void) {
-    int numero = 0;
+int without_static(void) {
+    int number = 0;
 
-    numero++;
-    return numero;
+    number++;
+    return number;
 }
 
 int main(void) {
     int i;
 
     for (i = 0; i < 3; i++)
-        printf("%d ", prossimo_biglietto());
+        printf("%d ", next_ticket());
     printf("\n");
     for (i = 0; i < 3; i++)
-        printf("%d ", senza_static());
+        printf("%d ", without_static());
     printf("\n");
     return 0;
 }
@@ -1021,7 +1023,7 @@ int main(void) {
 1 1 1 
 ```
 
-La variabile `numero` con `static` viene inizializzata **una sola volta** e ricorda il valore tra le chiamate: è il «distributore di numeri» di un ufficio. Senza `static`, `numero` si ricrea a 0 a ogni chiamata, e il distributore darebbe sempre 1.
+La variabile `number` con `static` viene inizializzata **una sola volta** e ricorda il valore tra le chiamate: è il «distributore di numeri» di un ufficio. Senza `static`, `number` si ricrea a 0 a ogni chiamata, e il distributore darebbe sempre 1.
 
 ### Variabili globali
 
@@ -1030,10 +1032,10 @@ Una variabile globale si può usare in **tutte** le funzioni sotto la sua dichia
 ```c
 #include <stdio.h>
 
-int chiamate = 0;
+int calls = 0;
 
 int fib(int n) {
-    chiamate++;
+    calls++;
     if (n <= 2)
         return 1;
     return fib(n - 1) + fib(n - 2);
@@ -1043,9 +1045,9 @@ int main(void) {
     int n, f;
 
     for (n = 5; n <= 25; n += 10) {
-        chiamate = 0;
+        calls = 0;
         f = fib(n);
-        printf("fib(%d) = %d, chiamate = %d\n", n, f, chiamate);
+        printf("fib(%d) = %d, chiamate = %d\n", n, f, calls);
     }
     return 0;
 }
@@ -1057,7 +1059,7 @@ fib(15) = 610, chiamate = 1219
 fib(25) = 75025, chiamate = 150049
 ```
 
-Funziona, ma si vede il difetto: leggendo la riga `f = fib(n);` **non si capisce** che `fib` modifica `chiamate`. Questa dipendenza nascosta ha un costo. Scrivendo `printf("...", n, fib(n), chiamate)` in una sola istruzione, il C non stabilisce l'ordine di valutazione degli argomenti: con MinGW `chiamate` viene letta **prima** di chiamare `fib` e stampa 0. Il programma sembra giusto e dà un risultato sbagliato.
+Funziona, ma si vede il difetto: leggendo la riga `f = fib(n);` **non si capisce** che `fib` modifica `calls`. Questa dipendenza nascosta ha un costo. Scrivendo `printf("...", n, fib(n), calls)` in una sola istruzione, il C non stabilisce l'ordine di valutazione degli argomenti: con MinGW `calls` viene letta **prima** di chiamare `fib` e stampa 0. Il programma sembra giusto e dà un risultato sbagliato.
 
 Perché le variabili globali si evitano di norma:
 
@@ -1110,30 +1112,30 @@ Un esercizio tipico chiede, per ogni variabile di un programma, il **valore**, l
 ```c
 #include <stdio.h>
 
-int conta(int passo);
+int count(int step);
 
-int totale = 100;
+int total = 100;
 
 int main(void) {
     int a = 5, b;
 
-    b = conta(a);
+    b = count(a);
     {
         int a = 2;
 
-        b = b + conta(a);
+        b = b + count(a);
     }
-    totale = totale - b;
-    printf("%d %d %d\n", a, b, totale);
+    total = total - b;
+    printf("%d %d %d\n", a, b, total);
     return 0;
 }
 
-int conta(int passo) {
-    static int giri = 0;
-    int doppio = passo * 2;
+int count(int step) {
+    static int laps = 0;
+    int twice = step * 2;
 
-    giri++;
-    return doppio + giri;
+    laps++;
+    return twice + laps;
 }
 ```
 
@@ -1141,27 +1143,27 @@ int conta(int passo) {
 5 17 83
 ```
 
-La prima chiamata `conta(5)` porta `giri` a 1 e restituisce 10 + 1 = 11; la seconda, `conta(2)` nel blocco, porta `giri` a 2 e restituisce 4 + 2 = 6. Quindi `b` vale 11 + 6 = 17 e `totale` 100 − 17 = 83.
+La prima chiamata `count(5)` porta `laps` a 1 e restituisce 10 + 1 = 11; la seconda, `count(2)` nel blocco, porta `laps` a 2 e restituisce 4 + 2 = 6. Quindi `b` vale 11 + 6 = 17 e `total` 100 − 17 = 83.
 
 | Variabile | Valore | Visibilità | Tempo di vita |
 |---|---|---|---|
-| `totale` (globale) | 100, poi 83 | tutto il file dopo la dichiarazione, `main` e `conta` compresi | tutta l'esecuzione |
+| `total` (globale) | 100, poi 83 | tutto il file dopo la dichiarazione, `main` e `count` compresi | tutta l'esecuzione |
 | `a` (di `main`) | 5 | `main`, ma **non** nel blocco interno, dove è mascherata | dall'inizio alla fine di `main` |
 | `b` (di `main`) | 11, poi 17 | tutto `main`, anche il blocco interno | dall'inizio alla fine di `main` |
 | `a` (del blocco) | 2 | solo il blocco tra le graffe | dall'ingresso all'uscita dal blocco |
-| `passo` (parametro) | 5 nella prima chiamata, 2 nella seconda | solo `conta` | ogni chiamata: nasce e muore due volte |
-| `giri` (`static`) | 0, poi 1, poi 2 | solo `conta` | tutta l'esecuzione: inizializzata una sola volta |
-| `doppio` (locale) | 10 nella prima chiamata, 4 nella seconda | solo `conta` | ogni chiamata (automatica) |
+| `step` (parametro) | 5 nella prima chiamata, 2 nella seconda | solo `count` | ogni chiamata: nasce e muore due volte |
+| `laps` (`static`) | 0, poi 1, poi 2 | solo `count` | tutta l'esecuzione: inizializzata una sola volta |
+| `twice` (locale) | 10 nella prima chiamata, 4 nella seconda | solo `count` | ogni chiamata (automatica) |
 
 Con `-Wshadow` il compilatore segnala la seconda `a`: `declaration of 'a' shadows a previous local`.
 
-La figura mostra dove vivono le variabili in due momenti dell'esecuzione. `totale` e `giri` stanno nel segmento **dati statici**, fuori dalla pila, e ci restano per tutto il programma; `passo` e `doppio` stanno nell'RDA di `conta` e spariscono a ogni ritorno; le due `a` sono due caselle diverse nell'RDA di `main`, e quella del blocco scompare alla fine del blocco.
+La figura mostra dove vivono le variabili in due momenti dell'esecuzione. `total` e `laps` stanno nel segmento **dati statici**, fuori dalla pila, e ci restano per tutto il programma; `step` e `twice` stanno nell'RDA di `count` e spariscono a ogni ritorno; le due `a` sono due caselle diverse nell'RDA di `main`, e quella del blocco scompare alla fine del blocco.
 
-![Dati statici e pila durante la seconda chiamata conta(2) e alla fine di main](../immagini/cap13_pila_visibilita.png)
+![Dati statici e pila durante la seconda chiamata count(2) e alla fine di main](../immagini/cap13_pila_visibilita.png)
 
 ### Errori frequenti
 
-* **Locale non inizializzata:** contiene spazzatura (`int somma;` senza `= 0`); `-Wall` avvisa con `maybe-uninitialized`.
+* **Locale non inizializzata:** contiene spazzatura (`int sum;` senza `= 0`); `-Wall` avvisa con `maybe-uninitialized`.
 * **Variabile fuori ambito:** usare in `main` una variabile dichiarata in un'altra funzione dà `error: 'x' undeclared`.
 * **`static` dimenticato:** un contatore che «non conta» perché si azzera a ogni chiamata.
 * **Mascheramento involontario:** ridichiarare un parametro o una variabile nel blocco interno.
@@ -1174,30 +1176,30 @@ Un parcheggio ha 20 posti. Il programma seguente dovrebbe stampare i posti liber
 ```c
 #include <stdio.h>
 
-int posti = 20;
+int seats = 20;
 
-void entra(int n) {
-    posti -= n;
+void enter(int n) {
+    seats -= n;
 }
 
-void esce(int n) {
-    int posti = 20;
+void leave(int n) {
+    int seats = 20;
 
-    posti += n;
+    seats += n;
 }
 
 int main(void) {
-    entra(5);
-    esce(3);
-    printf("%d\n", posti);
+    enter(5);
+    leave(3);
+    printf("%d\n", seats);
     return 0;
 }
 ```
 
 1. Che cosa stampa? Compila con `-Wall -Wextra -Wshadow` e leggi l'avviso: quale riga è sbagliata e perché?
 2. Qual è il valore che l'autore si aspettava? Correggi il programma **mantenendo** la variabile globale.
-3. Riscrivilo **senza** globale: le funzioni ricevono i posti liberi come parametro e restituiscono il nuovo valore. Che cosa si guadagna? Quali altri problemi di una funzione `entra` scritta così vanno considerati (posti negativi, più di 20)?
-4. Dove vivono `posti` (globale) e il `posti` di `esce`, e quando nascono e muoiono?
+3. Riscrivilo **senza** globale: le funzioni ricevono i posti liberi come parametro e restituiscono il nuovo valore. Che cosa si guadagna? Quali altri problemi di una funzione `enter` scritta così vanno considerati (posti negativi, più di 20)?
+4. Dove vivono `seats` (globale) e il `seats` di `leave`, e quando nascono e muoiono?
 
 ## 13.6 I puntatori di base
 
@@ -1314,14 +1316,14 @@ Il programma seguente simula due sensori di temperatura di una caldaia.
 #include <stdio.h>
 
 int main(void) {
-    int temp_acqua = 42, temp_aria = 7;
-    int *p = &temp_acqua;
-    int *q = &temp_aria;
+    int water_temp = 42, air_temp = 7;
+    int *p = &water_temp;
+    int *q = &air_temp;
 
     *p += 8;
     q = p;
     *q = *q * 2;
-    printf("%d %d\n", temp_acqua, temp_aria);
+    printf("%d %d\n", water_temp, air_temp);
     return 0;
 }
 ```
@@ -1333,10 +1335,10 @@ int main(void) {
 
 ## 13.7 Il passaggio per indirizzo
 
-Se una funzione riceve l'**indirizzo** di una variabile, può modificare la variabile originale attraverso `*`. Riscriviamo `scambia`:
+Se una funzione riceve l'**indirizzo** di una variabile, può modificare la variabile originale attraverso `*`. Riscriviamo `swap`:
 
 ```c
-void scambia(int *a, int *b) {
+void swap(int *a, int *b) {
     int t;
 
     t = *a;
@@ -1345,11 +1347,11 @@ void scambia(int *a, int *b) {
 }
 ```
 
-Il `main` la chiama con gli **indirizzi**: `scambia(&x, &y);`. Il passaggio resta **per valore**: la funzione riceve una **copia dell'indirizzo**, e `a` e `b` sono due variabili locali nell'RDA di `scambia`. Ma una copia di un indirizzo punta allo **stesso posto**: scrivere in `*a` cambia la `x` del `main`. Nella pila (sezione 13.3), gli RDA di `main` e di `scambia` restano separati, e i puntatori di `scambia` puntano dentro l'RDA di `main`. Con il modello della sezione 13.3 l'RDA di `scambia` misura 2 · 8 (i due puntatori) + 4 (`t`) + 8 (indirizzo di ritorno) = 28 byte: è una procedura, quindi non c'è valore di ritorno.
+Il `main` la chiama con gli **indirizzi**: `swap(&x, &y);`. Il passaggio resta **per valore**: la funzione riceve una **copia dell'indirizzo**, e `a` e `b` sono due variabili locali nell'RDA di `swap`. Ma una copia di un indirizzo punta allo **stesso posto**: scrivere in `*a` cambia la `x` del `main`. Nella pila (sezione 13.3), gli RDA di `main` e di `swap` restano separati, e i puntatori di `swap` puntano dentro l'RDA di `main`. Con il modello della sezione 13.3 l'RDA di `swap` misura 2 · 8 (i due puntatori) + 4 (`t`) + 8 (indirizzo di ritorno) = 28 byte: è una procedura, quindi non c'è valore di ritorno.
 
-Confrontiamo la pila con quella di `scambia(3, 5)` della sezione 13.2. Gli indirizzi sono d'esempio, abbreviati: `x` sta a `0xA0`, `y` a `0xA4` (nella figura sono scritti in piccolo sotto le due caselle). La chiamata passa quindi `scambia(0xA0, 0xA4)`: `a` e `b` contengono quegli indirizzi e non cambiano mai, mentre `*a` e `*b` sono le caselle `x` e `y` del `main`, che alla fine risultano scambiate.
+Confrontiamo la pila con quella di `swap(3, 5)` della sezione 13.2. Gli indirizzi sono d'esempio, abbreviati: `x` sta a `0xA0`, `y` a `0xA4` (nella figura sono scritti in piccolo sotto le due caselle). La chiamata passa quindi `swap(0xA0, 0xA4)`: `a` e `b` contengono quegli indirizzi e non cambiano mai, mentre `*a` e `*b` sono le caselle `x` e `y` del `main`, che alla fine risultano scambiate.
 
-![La pila durante scambia(0xA0, 0xA4): a e b contengono gli indirizzi di x e y, che vengono scambiate e restano tali dopo il ritorno](../immagini/cap13_pila_scambia_indirizzo.png)
+![La pila durante swap(0xA0, 0xA4): a e b contengono gli indirizzi di x e y, che vengono scambiate e restano tali dopo il ritorno](../immagini/cap13_pila_scambia_indirizzo.png)
 
 In C il passaggio dei parametri è **sempre per valore**: passando un indirizzo si passa per valore una copia dell'indirizzo. Questa tecnica, che permette alla funzione di accedere direttamente alla variabile del chiamante, si chiama **passaggio per indirizzo**; molti testi la chiamano anche passaggio **per riferimento**. Attenzione: in altri linguaggi, come il C++, esiste un vero passaggio per riferimento, in cui il parametro è un secondo nome (*alias*) della variabile, senza `&` e `*`. In C non c'è: lo si ottiene con i puntatori.
 
@@ -1360,25 +1362,25 @@ Con questa tecnica una funzione può restituire **più risultati**: i puntatori 
 ```c
 #include <stdio.h>
 
-void scambia(int *a, int *b);
-void dividi(int dividendo, int divisore, int *quoziente, int *resto);
-void secondi_in_hms(int secondi, int *ore, int *minuti, int *sec);
+void swap(int *a, int *b);
+void divide(int dividend, int divisor, int *quotient, int *remainder);
+void seconds_to_hms(int seconds, int *hours, int *minutes, int *sec);
 
 int main(void) {
     int x = 3, y = 5;
     int q, r;
     int h, m, s;
 
-    scambia(&x, &y);
+    swap(&x, &y);
     printf("x = %d, y = %d\n", x, y);
-    dividi(47, 5, &q, &r);
+    divide(47, 5, &q, &r);
     printf("47 : 5 = %d resto %d\n", q, r);
-    secondi_in_hms(3725, &h, &m, &s);
+    seconds_to_hms(3725, &h, &m, &s);
     printf("3725 s = %d h %d min %d s\n", h, m, s);
     return 0;
 }
 
-void scambia(int *a, int *b) {
+void swap(int *a, int *b) {
     int t;
 
     t = *a;
@@ -1386,15 +1388,15 @@ void scambia(int *a, int *b) {
     *b = t;
 }
 
-void dividi(int dividendo, int divisore, int *quoziente, int *resto) {
-    *quoziente = dividendo / divisore;
-    *resto = dividendo % divisore;
+void divide(int dividend, int divisor, int *quotient, int *remainder) {
+    *quotient = dividend / divisor;
+    *remainder = dividend % divisor;
 }
 
-void secondi_in_hms(int secondi, int *ore, int *minuti, int *sec) {
-    *ore = secondi / 3600;
-    *minuti = secondi % 3600 / 60;
-    *sec = secondi % 60;
+void seconds_to_hms(int seconds, int *hours, int *minutes, int *sec) {
+    *hours = seconds / 3600;
+    *minutes = seconds % 3600 / 60;
+    *sec = seconds % 60;
 }
 ```
 
@@ -1404,7 +1406,7 @@ x = 5, y = 3
 3725 s = 1 h 2 min 5 s
 ```
 
-Nelle funzioni `dividi` e `secondi_in_hms` i parametri **in ingresso** (`dividendo`, `divisore`, `secondi`) si passano per valore, quelli **in uscita** (`quoziente`, `resto`, …) per indirizzo. Nella chiamata le variabili che ricevono il risultato non occorre inizializzarle: la funzione le scrive. Le tre funzioni sono **procedure** (`void`): non restituiscono niente con `return`, ma consegnano i risultati attraverso i puntatori.
+Nelle funzioni `divide` e `seconds_to_hms` i parametri **in ingresso** (`dividend`, `divisor`, `seconds`) si passano per valore, quelli **in uscita** (`quotient`, `remainder`, …) per indirizzo. Nella chiamata le variabili che ricevono il risultato non occorre inizializzarle: la funzione le scrive. Le tre funzioni sono **procedure** (`void`): non restituiscono niente con `return`, ma consegnano i risultati attraverso i puntatori.
 
 ### Una funzione di lettura
 
@@ -1413,17 +1415,17 @@ All'inizio del capitolo la calcolatrice ripeteva cinque volte la lettura di un n
 ```c
 #include <stdio.h>
 
-void leggi_positivo(int *n);
+void read_positive(int *n);
 
 int main(void) {
-    int eta;
+    int age;
 
-    leggi_positivo(&eta);
-    printf("Hai inserito %d\n", eta);
+    read_positive(&age);
+    printf("Hai inserito %d\n", age);
     return 0;
 }
 
-void leggi_positivo(int *n) {
+void read_positive(int *n) {
     do {
         printf("Inserisci un numero positivo: ");
         scanf("%d", n);
@@ -1468,10 +1470,10 @@ I primi tre compaiono nel **prototipo**: leggendo l'intestazione si sa che cosa 
 
 ### Errori frequenti
 
-**1. Dimenticare `&` nella chiamata.** `dividi(47, 5, q, r)`:
+**1. Dimenticare `&` nella chiamata.** `divide(47, 5, q, r)`:
 
 ```text
-warning: passing argument 3 of 'dividi' makes pointer from integer without a cast [-Wint-conversion]
+warning: passing argument 3 of 'divide' makes pointer from integer without a cast [-Wint-conversion]
 warning: 'q' is used uninitialized in this function [-Wuninitialized]
 ```
 
@@ -1489,7 +1491,7 @@ Si assegna a **`q`**, la copia locale del puntatore, e non alla variabile del ch
 **3. Restituire l'indirizzo di una variabile locale.**
 
 ```c
-int *indirizzo(void) {
+int *address(void) {
     int x = 5;
     return &x;
 }
@@ -1499,11 +1501,11 @@ int *indirizzo(void) {
 warning: function returns address of local variable [-Wreturn-local-addr]
 ```
 
-Al ritorno l'RDA di `indirizzo` sparisce (sezione 13.3), quindi `x` non esiste più: il puntatore indica una zona della pila che sarà riutilizzata. Usarlo ha un comportamento imprevedibile (con MinGW, il programma di prova viene fermato con una violazione di accesso). **Mai** restituire l'indirizzo di una variabile locale.
+Al ritorno l'RDA di `address` sparisce (sezione 13.3), quindi `x` non esiste più: il puntatore indica una zona della pila che sarà riutilizzata. Usarlo ha un comportamento imprevedibile (con MinGW, il programma di prova viene fermato con una violazione di accesso). **Mai** restituire l'indirizzo di una variabile locale.
 
-La figura mostra la pila con `p = indirizzo();` nel `main`: durante la chiamata il valore restituito è `&x`; dopo il ritorno `p` contiene ancora quell'indirizzo, ma l'RDA di `indirizzo` è stato deallocato (barrato) e `x` non esiste più.
+La figura mostra la pila con `p = address();` nel `main`: durante la chiamata il valore restituito è `&x`; dopo il ritorno `p` contiene ancora quell'indirizzo, ma l'RDA di `address` è stato deallocato (barrato) e `x` non esiste più.
 
-![p = indirizzo(): dopo il ritorno p contiene l'indirizzo di x, che è stata deallocata insieme all'RDA](../immagini/cap13_pila_indirizzo_locale.png)
+![p = address(): dopo il ritorno p contiene l'indirizzo di x, che è stata deallocata insieme all'RDA](../immagini/cap13_pila_indirizzo_locale.png)
 
 **4. Passare il valore dove serve l'indirizzo o viceversa.** I tipi sbagliati compaiono quasi sempre come avviso: leggere gli avvisi è la difesa migliore.
 
@@ -1512,13 +1514,13 @@ La figura mostra la pila con `p = indirizzo();` nel `main`: durante la chiamata 
 Un cronometro misura il tempo di una gara in **centesimi di secondo** (un intero). Il tabellone deve mostrarlo come `minuti:secondi.centesimi`. Serve anche tenere il **record**, cioè il tempo migliore tra le gare.
 
 1. Scrivi una funzione che, dati i centesimi, restituisce **tre** risultati (minuti, secondi, centesimi). Quali parametri sono in ingresso e quali in uscita? Quali valori si provano (0, 59 centesimi, 6000, 123456)?
-2. Scrivi `aggiorna_record(tempo, &record)`: se il tempo è migliore (minore) del record, lo sostituisce; la funzione **restituisce** 1 se c'è un nuovo record e 0 altrimenti. Perché qui servono sia `return` sia un puntatore?
+2. Scrivi `update_record(elapsed, &record)`: se il tempo è migliore (minore) del record, lo sostituisce; la funzione **restituisce** 1 se c'è un nuovo record e 0 altrimenti. Perché qui servono sia `return` sia un puntatore?
 3. Nel `main` leggi i tempi di cinque gare e stampa, per ciascuna, il tempo formattato e `NUOVO RECORD` quando serve. Come inizializzi il record prima della prima gara?
-4. Disegna la pila durante la chiamata di `aggiorna_record`: dove si trova `record` e che cosa contiene il parametro `tempo`? Con il modello della sezione 13.3, quanti byte misura il suo RDA?
+4. Disegna la pila durante la chiamata di `update_record`: dove si trova `record` e che cosa contiene il parametro `elapsed`? Con il modello della sezione 13.3, quanti byte misura il suo RDA?
 
 ## 13.8 Programmazione modulare
 
-La calcolatrice ora ha molte funzioni: `somma`, `fattoriale`, `mcd`, `area_cerchio`, i controlli… Se tutto sta in un solo file, il file diventa lungo, e più persone non possono lavorarci insieme senza pestarsi i piedi. Inoltre, per usare `mcd` in un altro programma bisogna copiare e incollare. La soluzione è la **programmazione modulare**: raggruppare le funzioni di uno stesso tema in un **modulo**, formato da due file.
+La calcolatrice ora ha molte funzioni: `sum`, `factorial`, `gcd`, `circle_area`, i controlli… Se tutto sta in un solo file, il file diventa lungo, e più persone non possono lavorarci insieme senza pestarsi i piedi. Inoltre, per usare `gcd` in un altro programma bisogna copiare e incollare. La soluzione è la **programmazione modulare**: raggruppare le funzioni di uno stesso tema in un **modulo**, formato da due file.
 
 | File | Che cosa contiene | Chi lo legge |
 |---|---|---|
@@ -1536,12 +1538,12 @@ Il file `calc.h`:
 #ifndef CALC_H
 #define CALC_H
 
-#define PI_GRECO 3.14159265358979
+#define PI 3.14159265358979
 
-int somma(int a, int b);
-int fattoriale(int n);
-int mcd(int a, int b);
-double area_cerchio(double raggio);
+int sum(int a, int b);
+int factorial(int n);
+int gcd(int a, int b);
+double circle_area(double radius);
 
 #endif
 ```
@@ -1551,30 +1553,30 @@ Il file `calc.c`:
 ```c
 #include "calc.h"
 
-static int controlla(int n) {
+static int check(int n) {
     return n >= 0;
 }
 
-int somma(int a, int b) {
+int sum(int a, int b) {
     return a + b;
 }
 
-int fattoriale(int n) {
-    if (!controlla(n))
+int factorial(int n) {
+    if (!check(n))
         return -1;
     if (n <= 1)
         return 1;
-    return n * fattoriale(n - 1);
+    return n * factorial(n - 1);
 }
 
-int mcd(int a, int b) {
+int gcd(int a, int b) {
     if (b == 0)
         return a;
-    return mcd(b, a % b);
+    return gcd(b, a % b);
 }
 
-double area_cerchio(double raggio) {
-    return PI_GRECO * raggio * raggio;
+double circle_area(double radius) {
+    return PI * radius * radius;
 }
 ```
 
@@ -1585,10 +1587,10 @@ Il file `main.c`:
 #include "calc.h"
 
 int main(void) {
-    printf("somma(3, 4) = %d\n", somma(3, 4));
-    printf("fattoriale(5) = %d\n", fattoriale(5));
-    printf("mcd(84, 36) = %d\n", mcd(84, 36));
-    printf("area(2) = %.2f\n", area_cerchio(2));
+    printf("sum(3, 4) = %d\n", sum(3, 4));
+    printf("factorial(5) = %d\n", factorial(5));
+    printf("gcd(84, 36) = %d\n", gcd(84, 36));
+    printf("area(2) = %.2f\n", circle_area(2));
     return 0;
 }
 ```
@@ -1598,16 +1600,16 @@ Si compilano tutti i file `.c` con un solo comando:
 ```text
 gcc -Wall -Wextra -std=c11 -D__USE_MINGW_ANSI_STDIO main.c calc.c -o calc.exe
 calc.exe
-somma(3, 4) = 7
-fattoriale(5) = 120
-mcd(84, 36) = 12
+sum(3, 4) = 7
+factorial(5) = 120
+gcd(84, 36) = 12
 area(2) = 12.57
 ```
 
 ### `#include "..."` e le regole dell'header
 
 * `#include <stdio.h>` con le parentesi angolari cerca l'header nelle cartelle del **compilatore**; `#include "calc.h"` con le virgolette lo cerca prima nella cartella del **file corrente**. Gli header nostri si includono con le virgolette.
-* L'header contiene **dichiarazioni** (prototipi, costanti `#define`), mai **definizioni** di funzioni o di variabili. Se si definisce `int costante = 5;` in un header incluso da due file `.c`, ogni file ne produce una copia e il linker si ferma:
+* L'header contiene **dichiarazioni** (prototipi, costanti `#define`), mai **definizioni** di funzioni o di variabili. Se si definisce `int constant = 5;` in un header incluso da due file `.c`, ogni file ne produce una copia e il linker si ferma:
 
   ```text
   multiple definition of `costante'
@@ -1618,7 +1620,7 @@ area(2) = 12.57
 
 ### Le guardie di inclusione
 
-Se un file include due volte lo stesso header (direttamente o tramite un altro header), il compilatore vede le dichiarazioni due volte. Per i prototipi non è un problema, per altre cose sì: `int costante = 5;` incluso due volte dà `error: redefinition of 'costante'`. La protezione si chiama **guardia di inclusione**:
+Se un file include due volte lo stesso header (direttamente o tramite un altro header), il compilatore vede le dichiarazioni due volte. Per i prototipi non è un problema, per altre cose sì: `int constant = 5;` incluso due volte dà `error: redefinition of 'constant'`. La protezione si chiama **guardia di inclusione**:
 
 ```c
 #ifndef CALC_H
@@ -1634,13 +1636,13 @@ Si legge: «se `CALC_H` **non** è definito, definiscilo e tieni quanto segue; a
 | | Dichiarazione | Definizione |
 |---|---|---|
 | Che cosa è | dice che la funzione esiste e com'è fatta | contiene il codice |
-| Esempio | `int mcd(int a, int b);` | `int mcd(int a, int b) { … }` |
+| Esempio | `int gcd(int a, int b);` | `int gcd(int a, int b) { … }` |
 | Quante volte | quante servono (in ogni file che la usa) | **una sola** nel programma |
 | Dove | nell'header | nel file `.c` |
 
 ### `static` a livello di file: le funzioni private
 
-Nella sezione 13.5 abbiamo visto l'**ambito di file**. Una funzione dichiarata `static` è visibile **solo nel suo file**: `controlla` in `calc.c` serve solo al modulo e non compare nell'header. Un altro file che la usasse darebbe un errore del linker (`undefined reference to 'controlla'`). Le funzioni «di servizio» si rendono `static`: il modulo espone solo ciò che è nell'header.
+Nella sezione 13.5 abbiamo visto l'**ambito di file**. Una funzione dichiarata `static` è visibile **solo nel suo file**: `check` in `calc.c` serve solo al modulo e non compare nell'header. Un altro file che la usasse darebbe un errore del linker (`undefined reference to 'check'`). Le funzioni «di servizio» si rendono `static`: il modulo espone solo ciò che è nell'header.
 
 ### Compilare e collegare passo per passo
 
@@ -1705,7 +1707,7 @@ Con un progetto Code::Blocks i file si aggiungono al progetto (menu *Project →
 
 Un programma di disegno tecnico (CAD) ha bisogno di calcoli geometrici. Costruisci il modulo `geometria`.
 
-1. Scrivi `geometria.h` (con la guardia e una costante `PI_GRECO`) e `geometria.c` con almeno quattro funzioni: area e perimetro di un rettangolo, area di un cerchio, lunghezza della diagonale di un rettangolo (con `sqrt`). Il `main` sta in un terzo file, `main.c`, che legge i dati.
+1. Scrivi `geometria.h` (con la guardia e una costante `PI`) e `geometria.c` con almeno quattro funzioni: area e perimetro di un rettangolo, area di un cerchio, lunghezza della diagonale di un rettangolo (con `sqrt`). Il `main` sta in un terzo file, `main.c`, che legge i dati.
 2. Compila in **tre modi**: un solo comando con tutti i `.c`; con `-c` e il collegamento separato; con una libreria `libgeometria.a` creata con `ar`. In tutti e tre, quali file cambiano se modifichi solo `main.c`?
 3. Provoca di proposito quattro errori e leggi i messaggi: togli la guardia di inclusione e includi due volte l'header; dimentica `geometria.c` nel comando; dimentica `-lm` (e scrivi che cosa succede su MinGW); metti `-lgeometria` prima di `main.c`.
 4. La diagonale usa una funzione di servizio per il quadrato. Rendila `static`: da dove non si può più chiamare?
@@ -1715,9 +1717,9 @@ Un programma di disegno tecnico (CAD) ha bisogno di calcoli geometrici. Costruis
 1. Che differenza c'è tra funzione e procedura? Perché conviene usare i sottoprogrammi, e perché non rendono il programma più veloce? Che differenza c'è tra parametri formali e attuali? Che cosa significa che gli argomenti si passano «per valore»?
 2. Che cosa devono contenere la definizione (intestazione e corpo) e il prototipo di una funzione? Perché si scrive il prototipo prima del `main`? Che cosa succede se prototipo e definizione non coincidono? Che differenza c'è tra una direttiva, un'istruzione e una funzione?
 3. In quali segmenti è divisa la memoria di un programma? Che cosa succede quando una funzione viene chiamata e quando termina? Elenca che cosa contiene un record di attivazione e calcola la dimensione dell'RDA di `int f(int a, double b)` con una variabile locale `char c`. Perché la dimensione si conosce già in compilazione?
-4. Perché `scambia(a, b)` non scambia le variabili del chiamante, mentre `scambia(&a, &b)` sì?
+4. Perché `swap(a, b)` non scambia le variabili del chiamante, mentre `swap(&a, &b)` sì?
 5. Che cosa sono il caso base e il passo ricorsivo? Che cosa sono l'espansione e la sostituzione? Che differenza c'è tra stampare prima o dopo la chiamata ricorsiva? Che cos'è la ricorsione mutua e perché richiede i prototipi? Che cosa succede se il caso base manca o non è raggiungibile?
-6. Perché `fib_ric(40)` impiega molto più tempo della versione iterativa, pur senza riempire la pila? Quante mosse servono nella Torre di Hanoi con `n` dischi? In quali casi conviene la ricorsione?
+6. Perché `fib_rec(40)` impiega molto più tempo della versione iterativa, pur senza riempire la pila? Quante mosse servono nella Torre di Hanoi con `n` dischi? In quali casi conviene la ricorsione?
 7. Che differenza c'è tra ambito (*scope*) e tempo di vita (*life-time*) di una variabile? Perché le variabili locali si dicono automatiche? Come si comporta una variabile `static` in una funzione?
 8. Che cos'è il mascheramento (*shadowing*) e perché è pericoloso? Quali sono i modi in cui chiamante e chiamato comunicano, con i loro pro e contro? Perché si evitano le variabili globali?
 9. Che cosa contiene una variabile di tipo `int *`? Quanti byte occupa, e quanti un `char *`? Che differenza c'è tra `p`, `*p` e `&p`?

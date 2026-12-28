@@ -8,7 +8,7 @@
 
 * Compila con `gcc -Wall -Wextra -std=c11 -D__USE_MINGW_ANSI_STDIO nome.c -o nome.exe`: **zero avvisi**.
 * La capacità di ogni stringa è una **costante simbolica** (`#define CAP 31`) e comprende il posto per `'\0'`.
-* Una riga si legge con la funzione `leggi_riga` della dispensa (riportata qui sotto): copiala nel tuo programma. Mai `%s` senza larghezza, mai `gets`.
+* Una riga si legge con la funzione `read_line` della dispensa (riportata qui sotto): copiala nel tuo programma. Mai `%s` senza larghezza, mai `gets`.
 * Nessun messaggio di richiesta: leggi nell'ordine indicato e stampa **esattamente** il formato richiesto.
 * Quando il problema dice **senza librerie**, non usare `string.h` né `ctype.h`: scrivi tu i cicli e i confronti tra caratteri. Negli altri problemi puoi usare tutto quello che hai studiato.
 * Prova ogni programma anche con i **casi limite**: la riga vuota, una riga di soli spazi, una riga più lunga della capacità, maiuscole e minuscole mescolate. Non usare lettere accentate.
@@ -16,7 +16,7 @@
 * Nei problemi `[LIB]` scrivi il file `.c` di una **libreria del corso**: il file `.h` è dato e non si modifica (salvo quando la traccia ti chiede di progettare funzioni nuove), e un programma di prova già pronto ti dice quali funzioni sono corrette. Se non riesci a finire una libreria, puoi collegare il file `.o` fornito dal docente.
 
 ```c
-void leggi_riga(char s[], int cap) {
+void read_line(char s[], int cap) {
     int i = 0;
     int c;
 
@@ -60,7 +60,7 @@ Quali righe danno un array che **non** è una stringa? Quale di queste compila s
 
 ### P15.02 · [LIB]
 
-**La libreria `my_string`, prima parte.** Il file `my_string.h` è nella dispensa (sezione «La libreria del capitolo») e te lo fornisce il docente: **non va modificato**. In questo problema scrivi, in `my_string.c`, solo le funzioni della prima parte del `.h`: `my_strlen`, `my_strcpy`, `my_strcat` e `my_strcmp`, **senza `string.h`**, e `my_read_line`, che è la `leggi_riga` delle regole di lavoro con un nome nuovo. Le altre funzioni le aggiungerai nel Problema P15.18. Collauda la libreria con il programma di prova `test_my_string_1.c`, già pronto:
+**La libreria `my_string`, prima parte.** Il file `my_string.h` è nella dispensa (sezione «La libreria del capitolo») e te lo fornisce il docente: **non va modificato**. In questo problema scrivi, in `my_string.c`, solo le funzioni della prima parte del `.h`: `my_strlen`, `my_strcpy`, `my_strcat` e `my_strcmp`, **senza `string.h`**, e `my_read_line`, che è la `read_line` delle regole di lavoro con un nome nuovo. Le altre funzioni le aggiungerai nel Problema P15.18. Collauda la libreria con il programma di prova `test_my_string_1.c`, già pronto:
 
 ```c
 /* test_my_string_1.c - prova le prime quattro funzioni di my_string.
@@ -68,39 +68,39 @@ Quali righe danno un array che **non** è una stringa? Quale di queste compila s
 #include <stdio.h>
 #include "my_string.h"
 
-int prova(int condizione, char descrizione[]);
+int check(int condition, char description[]);
 
 int main(void) {
     char s[32];
-    int errori = 0;
+    int errors = 0;
 
-    errori += prova(my_strlen("ciao") == 4, "my_strlen");
-    errori += prova(my_strlen("") == 0, "my_strlen della stringa vuota");
+    errors += check(my_strlen("ciao") == 4, "my_strlen");
+    errors += check(my_strlen("") == 0, "my_strlen della stringa vuota");
     my_strcpy(s, "rete");
-    errori += prova(s[0] == 'r' && s[3] == 'e' && s[4] == '\0', "my_strcpy, terminatore compreso");
+    errors += check(s[0] == 'r' && s[3] == 'e' && s[4] == '\0', "my_strcpy, terminatore compreso");
     my_strcpy(s, "");
-    errori += prova(s[0] == '\0', "my_strcpy della stringa vuota");
+    errors += check(s[0] == '\0', "my_strcpy della stringa vuota");
     my_strcpy(s, "wi");
     my_strcat(s, "-fi");
-    errori += prova(my_strcmp(s, "wi-fi") == 0, "my_strcat");
+    errors += check(my_strcmp(s, "wi-fi") == 0, "my_strcat");
     my_strcat(s, "");
-    errori += prova(my_strlen(s) == 5, "my_strcat della stringa vuota");
-    errori += prova(my_strcmp("anna", "anna") == 0, "my_strcmp di stringhe uguali");
-    errori += prova(my_strcmp("anna", "andrea") > 0, "my_strcmp: anna viene dopo andrea");
-    errori += prova(my_strcmp("Zeta", "alfa") < 0, "my_strcmp: le maiuscole vengono prima");
-    errori += prova(my_strcmp("ciao", "ciaone") < 0, "my_strcmp: il prefisso viene prima");
-    errori += prova(my_strcmp("ciaone", "ciao") > 0, "my_strcmp: la stringa piu' lunga viene dopo");
-    printf("Errori: %d\n", errori);
+    errors += check(my_strlen(s) == 5, "my_strcat della stringa vuota");
+    errors += check(my_strcmp("anna", "anna") == 0, "my_strcmp di stringhe uguali");
+    errors += check(my_strcmp("anna", "andrea") > 0, "my_strcmp: anna viene dopo andrea");
+    errors += check(my_strcmp("Zeta", "alfa") < 0, "my_strcmp: le maiuscole vengono prima");
+    errors += check(my_strcmp("ciao", "ciaone") < 0, "my_strcmp: il prefisso viene prima");
+    errors += check(my_strcmp("ciaone", "ciao") > 0, "my_strcmp: la stringa piu' lunga viene dopo");
+    printf("Errori: %d\n", errors);
     return 0;
 }
 
 /* stampa l'esito di una prova e restituisce 1 se e' fallita */
-int prova(int condizione, char descrizione[]) {
-    if (condizione) {
-        printf("ok      %s\n", descrizione);
+int check(int condition, char description[]) {
+    if (condition) {
+        printf("ok      %s\n", description);
         return 0;
     }
-    printf("ERRORE  %s\n", descrizione);
+    printf("ERRORE  %s\n", description);
     return 1;
 }
 ```
@@ -148,7 +148,7 @@ Che cosa stampa il programma con la riga vuota? E con `Bartolomeo Massimiliano D
 
 ### P15.04
 
-**Le vocali del titolo.** Leggi il titolo di un film (al più 100 caratteri) e conta vocali, consonanti, cifre e altri caratteri (spazi, punteggiatura), **senza librerie**. Le vocali sono `a e i o u`, maiuscole o minuscole. Scrivi una funzione `int vocale(char c)`.
+**Le vocali del titolo.** Leggi il titolo di un film (al più 100 caratteri) e conta vocali, consonanti, cifre e altri caratteri (spazi, punteggiatura), **senza librerie**. Le vocali sono `a e i o u`, maiuscole o minuscole. Scrivi una funzione `int is_vowel(char c)`.
 
 **Input:** una riga.
 
@@ -164,7 +164,7 @@ Cifre: 4
 Altri: 6
 ```
 
-Come riconosci una lettera senza `isalpha`? Perché conviene portare il carattere in minuscolo **dentro** `vocale`, invece di controllare dieci casi?
+Come riconosci una lettera senza `isalpha`? Perché conviene portare il carattere in minuscolo **dentro** `is_vowel`, invece di controllare dieci casi?
 
 ### P15.05
 
@@ -182,11 +182,11 @@ OUTPUT
 La lettera a compare 8 volte, nelle posizioni: 1 4 6 8 11 14 16 18
 ```
 
-Con la lettera `z` l'output è `La lettera z compare 0 volte`, senza l'elenco. Con la seconda riga `ab` è `Lettera non valida`. Scrivi una funzione `char minuscola(char c)`: perché restituisce il carattere invece di modificarlo?
+Con la lettera `z` l'output è `La lettera z compare 0 volte`, senza l'elenco. Con la seconda riga `ab` è `Lettera non valida`. Scrivi una funzione `char lower_char(char c)`: perché restituisce il carattere invece di modificarlo?
 
 ### P15.06
 
-**Il titolo del video.** Chi carica un video scrive il titolo come capita: spazi ripetuti, spazi all'inizio e alla fine, maiuscole a caso. Scrivi la funzione `void titolo(char dest[], char src[])`, che scrive in `dest` il titolo ripulito: **un solo spazio** tra due parole, nessuno all'inizio e alla fine, l'**iniziale** di ogni parola maiuscola e le altre lettere minuscole. Senza librerie. Stampa il risultato tra parentesi quadre e la sua lunghezza.
+**Il titolo del video.** Chi carica un video scrive il titolo come capita: spazi ripetuti, spazi all'inizio e alla fine, maiuscole a caso. Scrivi la funzione `void title(char dest[], char src[])`, che scrive in `dest` il titolo ripulito: **un solo spazio** tra due parole, nessuno all'inizio e alla fine, l'**iniziale** di ogni parola maiuscola e le altre lettere minuscole. Senza librerie. Stampa il risultato tra parentesi quadre e la sua lunghezza.
 
 **Input:** una riga (al più 80 caratteri).
 
@@ -203,7 +203,7 @@ Prova con `tutorial C 2027` (le cifre non cambiano) e con una riga di soli spazi
 
 ### P15.07
 
-**L'indirizzo email.** Un modulo di iscrizione controlla che un indirizzo email sia **plausibile** (non che esista): nessuno spazio; **una sola** `@`; almeno un carattere prima della `@`; dopo la `@`, un punto che non sia subito dopo la `@` né l'ultimo carattere. Scrivi `int controlla_email(char e[])`, che restituisce 0 se l'indirizzo è plausibile, altrimenti il numero della prima regola violata (1 spazi, 2 numero di `@`, 3 niente prima della `@`, 4 dominio), e il `main` stampa il messaggio.
+**L'indirizzo email.** Un modulo di iscrizione controlla che un indirizzo email sia **plausibile** (non che esista): nessuno spazio; **una sola** `@`; almeno un carattere prima della `@`; dopo la `@`, un punto che non sia subito dopo la `@` né l'ultimo carattere. Scrivi `int check_email(char e[])`, che restituisce 0 se l'indirizzo è plausibile, altrimenti il numero della prima regola violata (1 spazi, 2 numero di `@`, 3 niente prima della `@`, 4 dominio), e il `main` stampa il messaggio.
 
 **Input:** una riga (al più 60 caratteri).
 
@@ -234,7 +234,7 @@ Estensione: docx
 Tipo: documento
 ```
 
-Prova anche `main.c`, `LEGGIMI`, `.gitignore`, `foto.` e `video.mkv`. Perché non si può scrivere `if (est == "pdf")`?
+Prova anche `main.c`, `LEGGIMI`, `.gitignore`, `foto.` e `video.mkv`. Perché non si può scrivere `if (ext == "pdf")`?
 
 ### P15.09
 
@@ -255,7 +255,7 @@ Con `RSSMRA08TX0G337Y` l'output è `Carattere 10 non valido`, con `RSSMRA 8T10G3
 
 ### P15.10
 
-**Da stringa a numero.** Un programma legge tutto con `leggi_riga`, anche i numeri. Scrivi `int converti(char s[], int *valore)`, che controlla che `s` sia un intero (un segno `+` o `-` facoltativo, poi da 1 a 9 cifre) e, se lo è, scrive il valore in `*valore` e restituisce 1; altrimenti restituisce 0. Senza librerie: il valore si costruisce con lo schema «valore = valore · 10 + cifra», con `s[i] - '0'`. Stampa il valore e il suo doppio, oppure `Non e' un numero valido`.
+**Da stringa a numero.** Un programma legge tutto con `read_line`, anche i numeri. Scrivi `int parse_int(char s[], int *value)`, che controlla che `s` sia un intero (un segno `+` o `-` facoltativo, poi da 1 a 9 cifre) e, se lo è, scrive il valore in `*value` e restituisce 1; altrimenti restituisce 0. Senza librerie: il valore si costruisce con lo schema «valore = valore · 10 + cifra», con `s[i] - '0'`. Stampa il valore e il suo doppio, oppure `Non e' un numero valido`.
 
 **Input:** una riga.
 
@@ -299,7 +299,7 @@ Perché, prima di calcolare l'indice, il carattere va portato in minuscolo e bis
 
 ### P15.12
 
-**Sono anagrammi?** Due parole o frasi sono **anagrammi** se contengono le stesse lettere lo stesso numero di volte, senza contare spazi e maiuscole (`Teatro` e `attore`, `calendario` e `locandiera`). Leggi due righe e confronta i loro vettori delle frequenze, calcolati con una funzione `void frequenze(char s[], int conta[])`. Se non sono anagrammi, stampa la prima lettera, in ordine alfabetico, che compare un numero diverso di volte.
+**Sono anagrammi?** Due parole o frasi sono **anagrammi** se contengono le stesse lettere lo stesso numero di volte, senza contare spazi e maiuscole (`Teatro` e `attore`, `calendario` e `locandiera`). Leggi due righe e confronta i loro vettori delle frequenze, calcolati con una funzione `void frequencies(char s[], int count[])`. Se non sono anagrammi, stampa la prima lettera, in ordine alfabetico, che compare un numero diverso di volte.
 
 **Input:** due righe (al più 60 caratteri ciascuna).
 
@@ -317,7 +317,7 @@ Con `Teatro` e `attore` l'output è `Sono anagrammi`. Perché questo metodo è m
 
 ### P15.13
 
-**La password che va bene.** Genera con `rand` password di 10 caratteri, scelti dalla stringa dei caratteri ammessi della dispensa, finché ne esce una che contiene **almeno** una maiuscola, una minuscola, una cifra e un simbolo. Stampa ogni tentativo numerato e, alla fine, quanti ne sono serviti. Scrivi le funzioni `void genera(char p[], int lung)` e `int completa(char p[])`.
+**La password che va bene.** Genera con `rand` password di 10 caratteri, scelti dalla stringa dei caratteri ammessi della dispensa, finché ne esce una che contiene **almeno** una maiuscola, una minuscola, una cifra e un simbolo. Stampa ogni tentativo numerato e, alla fine, quanti ne sono serviti. Scrivi le funzioni `void generate(char p[], int len)` e `int is_complete(char p[])`.
 
 **Input:** nessuno.
 
@@ -352,7 +352,7 @@ Prova `Anna`, `E' una bella giornata` e `1, 2, 3...` (in quest'ultimo caso la se
 
 ### P15.15
 
-**Rovesciare sul posto.** Scrivi due funzioni **ricorsive**: `void inverti(char s[], int i, int j)`, che rovescia la stringa **sul posto** scambiando `s[i]` e `s[j]` e poi lavorando sulla parte interna, e `int conta_maiuscole(char s[], int i)`, che conta le lettere maiuscole dalla posizione `i` alla fine. Il `main` legge una riga e stampa il numero di maiuscole e la riga rovesciata.
+**Rovesciare sul posto.** Scrivi due funzioni **ricorsive**: `void reverse(char s[], int i, int j)`, che rovescia la stringa **sul posto** scambiando `s[i]` e `s[j]` e poi lavorando sulla parte interna, e `int count_upper(char s[], int i)`, che conta le lettere maiuscole dalla posizione `i` alla fine. Il `main` legge una riga e stampa il numero di maiuscole e la riga rovesciata.
 
 **Input:** una riga (al più 100 caratteri).
 
@@ -370,7 +370,7 @@ Qual è il caso base di ciascuna funzione? Con quale chiamata si rovescia l'inte
 
 ### P15.16
 
-**Tutti gli anagrammi.** Leggi una parola di 1–7 lettere e stampa tutti i suoi anagrammi, **numerati**, con la funzione ricorsiva `anagrammi` della dispensa, poi il totale. La funzione riceve anche l'indirizzo di un contatore. Se la parola è più lunga, stampa `Da 1 a 7 lettere`.
+**Tutti gli anagrammi.** Leggi una parola di 1–7 lettere e stampa tutti i suoi anagrammi, **numerati**, con la funzione ricorsiva `anagrams` della dispensa, poi il totale. La funzione riceve anche l'indirizzo di un contatore. Se la parola è più lunga, stampa `Da 1 a 7 lettere`.
 
 **Input:** una riga.
 
@@ -395,7 +395,7 @@ Totale: 6
 
 ### P15.17
 
-**Lo scambio dei regali.** Alcuni amici, indicati con le iniziali (`ABCD`), fanno lo scambio dei regali: ognuno fa il regalo a un altro, e **nessuno a sé stesso**. Un'estrazione si scrive come un anagramma delle iniziali: in `BADC`, A fa il regalo a B, B ad A, C a D, D a C. Stampa tutte le estrazioni valide e quante sono. Parti dalla funzione `anagrammi` e modificala così: dopo lo scambio, chiama la ricorsione **solo se** la lettera appena messa al posto `k` è diversa da quella originale in quel posto; poi torna indietro come sempre.
+**Lo scambio dei regali.** Alcuni amici, indicati con le iniziali (`ABCD`), fanno lo scambio dei regali: ognuno fa il regalo a un altro, e **nessuno a sé stesso**. Un'estrazione si scrive come un anagramma delle iniziali: in `BADC`, A fa il regalo a B, B ad A, C a D, D a C. Stampa tutte le estrazioni valide e quante sono. Parti dalla funzione `anagrams` e modificala così: dopo lo scambio, chiama la ricorsione **solo se** la lettera appena messa al posto `k` è diversa da quella originale in quel posto; poi torna indietro come sempre.
 
 **Input:** una riga di iniziali tutte diverse (da 2 a 8).
 
@@ -434,51 +434,51 @@ Estrazioni valide: 9
 #include <stdio.h>
 #include "my_string.h"
 
-int prova(int condizione, char descrizione[]);
+int check(int condition, char description[]);
 
 int main(void) {
     char s[32];
     char t[] = "Che BELLA giornata";
-    int errori = 0;
+    int errors = 0;
 
-    errori += prova(my_strlen("ciao") == 4, "my_strlen");
-    errori += prova(my_strlen("") == 0, "my_strlen della stringa vuota");
+    errors += check(my_strlen("ciao") == 4, "my_strlen");
+    errors += check(my_strlen("") == 0, "my_strlen della stringa vuota");
     my_strcpy(s, "rete");
-    errori += prova(s[0] == 'r' && s[3] == 'e' && s[4] == '\0', "my_strcpy, terminatore compreso");
+    errors += check(s[0] == 'r' && s[3] == 'e' && s[4] == '\0', "my_strcpy, terminatore compreso");
     my_strcpy(s, "");
-    errori += prova(s[0] == '\0', "my_strcpy della stringa vuota");
+    errors += check(s[0] == '\0', "my_strcpy della stringa vuota");
     my_strcpy(s, "wi");
     my_strcat(s, "-fi");
-    errori += prova(my_strcmp(s, "wi-fi") == 0, "my_strcat");
+    errors += check(my_strcmp(s, "wi-fi") == 0, "my_strcat");
     my_strcat(s, "");
-    errori += prova(my_strlen(s) == 5, "my_strcat della stringa vuota");
-    errori += prova(my_strcmp("anna", "anna") == 0, "my_strcmp di stringhe uguali");
-    errori += prova(my_strcmp("anna", "andrea") > 0, "my_strcmp: anna viene dopo andrea");
-    errori += prova(my_strcmp("Zeta", "alfa") < 0, "my_strcmp: le maiuscole vengono prima");
-    errori += prova(my_strcmp("ciao", "ciaone") < 0, "my_strcmp: il prefisso viene prima");
-    errori += prova(my_strcmp("ciaone", "ciao") > 0, "my_strcmp: la stringa piu' lunga viene dopo");
+    errors += check(my_strlen(s) == 5, "my_strcat della stringa vuota");
+    errors += check(my_strcmp("anna", "anna") == 0, "my_strcmp di stringhe uguali");
+    errors += check(my_strcmp("anna", "andrea") > 0, "my_strcmp: anna viene dopo andrea");
+    errors += check(my_strcmp("Zeta", "alfa") < 0, "my_strcmp: le maiuscole vengono prima");
+    errors += check(my_strcmp("ciao", "ciaone") < 0, "my_strcmp: il prefisso viene prima");
+    errors += check(my_strcmp("ciaone", "ciao") > 0, "my_strcmp: la stringa piu' lunga viene dopo");
     my_strcpy(s, "Wi-Fi ZONE 6E");
     my_strlower(s);
-    errori += prova(my_strcmp(s, "wi-fi zone 6e") == 0, "my_strlower, dalla A alla Z");
+    errors += check(my_strcmp(s, "wi-fi zone 6e") == 0, "my_strlower, dalla A alla Z");
     my_strupper(s);
-    errori += prova(my_strcmp(s, "WI-FI ZONE 6E") == 0, "my_strupper, dalla a alla z");
-    errori += prova(my_count_words(t) == 3, "my_count_words");
-    errori += prova(my_count_words("  due   parole  ") == 2, "my_count_words con spazi ripetuti");
-    errori += prova(my_count_words("") == 0, "my_count_words della stringa vuota");
-    errori += prova(my_count_char(t, 'a') == 3, "my_count_char");
-    errori += prova(my_count_char(t, 'B') == 1, "my_count_char senza distinguere le maiuscole");
-    errori += prova(my_count_char(t, 'z') == 0, "my_count_char di un carattere assente");
-    printf("Errori: %d\n", errori);
+    errors += check(my_strcmp(s, "WI-FI ZONE 6E") == 0, "my_strupper, dalla a alla z");
+    errors += check(my_count_words(t) == 3, "my_count_words");
+    errors += check(my_count_words("  due   parole  ") == 2, "my_count_words con spazi ripetuti");
+    errors += check(my_count_words("") == 0, "my_count_words della stringa vuota");
+    errors += check(my_count_char(t, 'a') == 3, "my_count_char");
+    errors += check(my_count_char(t, 'B') == 1, "my_count_char senza distinguere le maiuscole");
+    errors += check(my_count_char(t, 'z') == 0, "my_count_char di un carattere assente");
+    printf("Errori: %d\n", errors);
     return 0;
 }
 
 /* stampa l'esito di una prova e restituisce 1 se e' fallita */
-int prova(int condizione, char descrizione[]) {
-    if (condizione) {
-        printf("ok      %s\n", descrizione);
+int check(int condition, char description[]) {
+    if (condition) {
+        printf("ok      %s\n", description);
         return 0;
     }
-    printf("ERRORE  %s\n", descrizione);
+    printf("ERRORE  %s\n", description);
     return 1;
 }
 ```
@@ -496,7 +496,7 @@ int prova(int condizione, char descrizione[]) {
    int my_title(char dest[], char src[], int cap);
    ```
 
-   Scegli e motiva i tuoi prototipi, scrivi le definizioni e aggiungi al programma di prova almeno tre prove per ciascuna funzione, con la funzione `prova`.
+   Scegli e motiva i tuoi prototipi, scrivi le definizioni e aggiungi al programma di prova almeno tre prove per ciascuna funzione, con la funzione `check`.
 3. Scrivi un `main.c` che legge una riga (al più 100 caratteri) e stampa: la lunghezza, la riga in minuscolo e in maiuscolo, il titolo, il numero di parole, quante volte compare la lettera `a` e se è palindroma.
 
 ```text
@@ -534,7 +534,7 @@ Una stringa è un array di `char` chiuso dal ____ (1), il carattere ____ (2), ch
 La funzione copia `src` in `dest`, trasformando le lettere minuscole in maiuscole, senza librerie.
 
 ```c
-void copia_maiuscolo(char dest[], char src[]) {
+void copy_upper(char dest[], char src[]) {
     int i;
 
     for (i = 0; src[i] ____ (1); i++)
@@ -546,7 +546,7 @@ void copia_maiuscolo(char dest[], char src[]) {
 }
 ```
 
-Che cosa contiene `dest` dopo `copia_maiuscolo(dest, "Wi-Fi 6e")`? Che cosa succede se si dimentica l'ultima istruzione?
+Che cosa contiene `dest` dopo `copy_upper(dest, "Wi-Fi 6e")`? Che cosa succede se si dimentica l'ultima istruzione?
 
 ### Q15.04 · Cosa stampa
 
@@ -661,7 +661,7 @@ printf("%s\n", dest);
 ### Q15.10 · Trova l'errore
 
 ```c
-void maiuscole_alterne(char s[]) {
+void alternate_upper(char s[]) {
     int i;
 
     for (i = 0; s[i] != '\0'; i += 2)
@@ -670,7 +670,7 @@ void maiuscole_alterne(char s[]) {
 ```
 
 ```c
-void leggi(char s[]) {
+void read(char s[]) {
     fgets(s, sizeof s, stdin);
 }
 ```

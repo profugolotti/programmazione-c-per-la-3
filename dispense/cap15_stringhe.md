@@ -54,12 +54,12 @@ Due numeri descrivono una stringa: la **capacità** dell'array, data da `sizeof`
 int main(void) {
     char user[16] = "anna";
     char s[] = "ciao";
-    char doppia[] = "anna\0rossi";
+    char doubled[] = "anna\0rossi";
 
     printf("user:   sizeof %2zu, strlen %zu\n", sizeof user, strlen(user));
     printf("s:      sizeof %2zu, strlen %zu\n", sizeof s, strlen(s));
-    printf("doppia: sizeof %2zu, strlen %zu\n", sizeof doppia, strlen(doppia));
-    printf("[%s] [%s] [%s]\n", user, s, doppia);
+    printf("doppia: sizeof %2zu, strlen %zu\n", sizeof doubled, strlen(doubled));
+    printf("[%s] [%s] [%s]\n", user, s, doubled);
     printf("Un char occupa %zu byte\n", sizeof user[1]);
     return 0;
 }
@@ -150,11 +150,11 @@ I tre argomenti sono l'array in cui scrivere, la sua **capacità** e da dove leg
 #include <stdio.h>
 
 int main(void) {
-    char nome[30];
+    char name[30];
 
     printf("Nome e cognome: ");
-    fgets(nome, sizeof nome, stdin);
-    printf("[%s]\n", nome);
+    fgets(name, sizeof name, stdin);
+    printf("[%s]\n", name);
     return 0;
 }
 ```
@@ -173,28 +173,28 @@ C'è poi il caso opposto: la riga è **più lunga** della capacità. Con `char s
 
 ### Una funzione che legge bene
 
-Raccogliamo tutto in una funzione che useremo per il resto del capitolo. `leggi_riga` legge una riga con `fgets`; se trova l'a capo lo sostituisce con il terminatore; se non lo trova, l'a capo (ed eventualmente il resto di una riga troppo lunga) è rimasto nel buffer, e la funzione **svuota il buffer**, leggendo e scartando con `getchar` (Capitolo 11) i caratteri fino all'a capo:
+Raccogliamo tutto in una funzione che useremo per il resto del capitolo. `read_line` legge una riga con `fgets`; se trova l'a capo lo sostituisce con il terminatore; se non lo trova, l'a capo (ed eventualmente il resto di una riga troppo lunga) è rimasto nel buffer, e la funzione **svuota il buffer**, leggendo e scartando con `getchar` (Capitolo 11) i caratteri fino all'a capo:
 
 ```c
 #include <stdio.h>
 
 #define CAP_USER 16
 
-void leggi_riga(char s[], int cap);
+void read_line(char s[], int cap);
 
 int main(void) {
     char user[CAP_USER];
 
     printf("Username: ");
-    leggi_riga(user, CAP_USER);
+    read_line(user, CAP_USER);
     printf("[%s]\n", user);
     printf("Username: ");
-    leggi_riga(user, CAP_USER);
+    read_line(user, CAP_USER);
     printf("[%s]\n", user);
     return 0;
 }
 
-void leggi_riga(char s[], int cap) {
+void read_line(char s[], int cap) {
     int i = 0;
     int c;
 
@@ -226,7 +226,7 @@ Username: [anna]
 La prima riga è stata tagliata a 15 caratteri, e la seconda lettura è ripartita pulita. Qualche dettaglio:
 
 * `fgets` restituisce `NULL` (sezione 12.2) quando l'input è finito; in quel caso la funzione restituisce una stringa vuota;
-* la capacità si passa come parametro: dentro la funzione `sizeof s` darebbe 8, i byte di un indirizzo (sezione 14.6). Nel `main`, dove `user` è l'array, si può scrivere `leggi_riga(user, sizeof user)`;
+* la capacità si passa come parametro: dentro la funzione `sizeof s` darebbe 8, i byte di un indirizzo (sezione 14.6). Nel `main`, dove `user` è l'array, si può scrivere `read_line(user, sizeof user)`;
 * il ciclo `while` che cerca l'a capo è il primo esempio di **scorrimento** di una stringa, che vediamo nella prossima sezione.
 
 ### La trappola: `scanf` seguita da `fgets`
@@ -237,14 +237,14 @@ Che cosa succede se si legge prima un numero e poi una riga?
 #include <stdio.h>
 
 int main(void) {
-    int eta;
-    char nome[30];
+    int age;
+    char name[30];
 
     printf("Eta': ");
-    scanf("%d", &eta);
+    scanf("%d", &age);
     printf("Nome: ");
-    fgets(nome, sizeof nome, stdin);
-    printf("[%d] [%s]\n", eta, nome);
+    fgets(name, sizeof name, stdin);
+    printf("[%d] [%s]\n", age, name);
     return 0;
 }
 ```
@@ -258,10 +258,10 @@ Eta': Nome: [16] [
 ]
 ```
 
-Il programma non aspetta il nome. `scanf("%d")` legge `16` e si ferma davanti all'a capo, che **resta nel buffer** (sezione 7.3); `fgets` lo trova subito e legge una riga vuota. Il rimedio è svuotare il buffer dopo la `scanf`, con lo stesso ciclo di `leggi_riga`:
+Il programma non aspetta il nome. `scanf("%d")` legge `16` e si ferma davanti all'a capo, che **resta nel buffer** (sezione 7.3); `fgets` lo trova subito e legge una riga vuota. Il rimedio è svuotare il buffer dopo la `scanf`, con lo stesso ciclo di `read_line`:
 
 ```c
-scanf("%d", &eta);
+scanf("%d", &age);
 c = getchar();                 /* scarto il resto della riga, a capo compreso */
 while (c != '\n' && c != EOF)
     c = getchar();
@@ -276,7 +276,7 @@ La funzione `gets`, che legge una riga senza conoscere la capacità dell'array, 
 Il programma di una biglietteria chiede **prima** il numero di posti e **poi** nome e cognome dello spettatore, che possono contenere spazi (`Maria De Luca`).
 
 1. Scrivi il programma con `scanf` per i posti e `fgets` per il nome, e provalo: che cosa succede? Spiega perché, poi correggilo.
-2. Quale capacità scegli per il nome? Che cosa succede se lo spettatore digita un nome più lungo? Prova con un nome di 40 caratteri, prima con `fgets` e poi con `leggi_riga`.
+2. Quale capacità scegli per il nome? Che cosa succede se lo spettatore digita un nome più lungo? Prova con un nome di 40 caratteri, prima con `fgets` e poi con `read_line`.
 3. La biglietteria registra anche il titolo del film, ma lo spettatore lo sceglie da un menu numerato: serve leggerlo come stringa?
 
 ## 15.3 Scorrere una stringa
@@ -293,7 +293,7 @@ for (i = 0; s[i] != '\0'; i++)
 Non serve conoscere la lunghezza: il ciclo la scopre da solo. È anche il modo per scrivere la **propria** `strlen`:
 
 ```c
-int lunghezza(char s[]) {
+int length(char s[]) {
     int i = 0;
 
     while (s[i] != '\0')
@@ -325,21 +325,21 @@ Con un ciclo e `ctype.h` le regole dello username diventano una funzione. Lo use
 #include <stdio.h>
 #include <ctype.h>
 
-void in_minuscolo(char s[]);
-int username_valido(char u[]);
+void make_lower(char s[]);
+int is_valid_username(char u[]);
 
 int main(void) {
     char a[] = "Anna_R", b[] = "4ever", c[] = "al", d[] = "mario.rossi";
 
-    in_minuscolo(a);
-    printf("%-12s %d\n", a, username_valido(a));
-    printf("%-12s %d\n", b, username_valido(b));
-    printf("%-12s %d\n", c, username_valido(c));
-    printf("%-12s %d\n", d, username_valido(d));
+    make_lower(a);
+    printf("%-12s %d\n", a, is_valid_username(a));
+    printf("%-12s %d\n", b, is_valid_username(b));
+    printf("%-12s %d\n", c, is_valid_username(c));
+    printf("%-12s %d\n", d, is_valid_username(d));
     return 0;
 }
 
-void in_minuscolo(char s[]) {
+void make_lower(char s[]) {
     int i;
 
     for (i = 0; s[i] != '\0'; i++)
@@ -347,7 +347,7 @@ void in_minuscolo(char s[]) {
             s[i] = s[i] - 'A' + 'a';
 }
 
-int username_valido(char u[]) {
+int is_valid_username(char u[]) {
     int i;
 
     if (!isalpha(u[0]))            /* vale anche per la stringa vuota */
@@ -368,7 +368,7 @@ mario.rossi  0
 
 Tre osservazioni.
 
-* `in_minuscolo` è scritta **senza libreria**, con i confronti della sezione 12.4: solo le maiuscole cambiano, spostandosi di `'a' - 'A'` (32) posizioni nella tabella ASCII. Con `ctype.h` il corpo del ciclo sarebbe `s[i] = tolower(s[i]);`: `tolower` **restituisce** il minuscolo, che va riassegnato. Saper scrivere entrambe le versioni serve, perché alcuni esercizi vietano le librerie.
+* `make_lower` è scritta **senza libreria**, con i confronti della sezione 12.4: solo le maiuscole cambiano, spostandosi di `'a' - 'A'` (32) posizioni nella tabella ASCII. Con `ctype.h` il corpo del ciclo sarebbe `s[i] = tolower(s[i]);`: `tolower` **restituisce** il minuscolo, che va riassegnato. Saper scrivere entrambe le versioni serve, perché alcuni esercizi vietano le librerie.
 * Il controllo del primo carattere copre anche la **stringa vuota**: se lo username è `""`, `u[0]` è il terminatore, che non è una lettera.
 * Il ciclo esce con `return 0` appena trova un carattere non ammesso, come i cicli con flag del Capitolo 11; se arriva in fondo, `i` è proprio la lunghezza e serve per l'ultimo controllo.
 
@@ -380,31 +380,31 @@ Per la password servono quattro **flag**, uno per tipo di carattere, che partono
 #include <stdio.h>
 #include <ctype.h>
 
-int punteggio(char p[]);
+int score(char p[]);
 
 int main(void) {
-    printf("%-12s %d/5\n", "ciao", punteggio("ciao"));
-    printf("%-12s %d/5\n", "ciaociao", punteggio("ciaociao"));
-    printf("%-12s %d/5\n", "Ciao2026", punteggio("Ciao2026"));
-    printf("%-12s %d/5\n", "Gatto!2026", punteggio("Gatto!2026"));
+    printf("%-12s %d/5\n", "ciao", score("ciao"));
+    printf("%-12s %d/5\n", "ciaociao", score("ciaociao"));
+    printf("%-12s %d/5\n", "Ciao2026", score("Ciao2026"));
+    printf("%-12s %d/5\n", "Gatto!2026", score("Gatto!2026"));
     return 0;
 }
 
-int punteggio(char p[]) {
+int score(char p[]) {
     int i;
-    int maiuscola = 0, minuscola = 0, cifra = 0, simbolo = 0;
+    int has_upper = 0, has_lower = 0, has_digit = 0, has_symbol = 0;
 
     for (i = 0; p[i] != '\0'; i++) {
         if (isupper(p[i]))
-            maiuscola = 1;
+            has_upper = 1;
         else if (islower(p[i]))
-            minuscola = 1;
+            has_lower = 1;
         else if (isdigit(p[i]))
-            cifra = 1;
+            has_digit = 1;
         else if (ispunct(p[i]))
-            simbolo = 1;
+            has_symbol = 1;
     }
-    return (i >= 8) + maiuscola + minuscola + cifra + simbolo;
+    return (i >= 8) + has_upper + has_lower + has_digit + has_symbol;
 }
 ```
 
@@ -419,32 +419,32 @@ La funzione riceve anche costanti stringa, come `"ciao"`: il parametro `char p[]
 
 ### Contare le parole
 
-Contare le parole di una frase sembra facile: «gli spazi più uno». Ma gli spazi possono essere ripetuti, all'inizio o alla fine, e la regola non funziona più. Conviene contare gli **inizi** di parola: un carattere che non è uno spazio, preceduto da uno spazio o dall'inizio della stringa. Una variabile `dentro` ricorda se siamo dentro una parola:
+Contare le parole di una frase sembra facile: «gli spazi più uno». Ma gli spazi possono essere ripetuti, all'inizio o alla fine, e la regola non funziona più. Conviene contare gli **inizi** di parola: un carattere che non è uno spazio, preceduto da uno spazio o dall'inizio della stringa. Una variabile `in_word` ricorda se siamo dentro una parola:
 
 ```c
 #include <stdio.h>
 
-int conta_parole(char s[]);
+int count_words(char s[]);
 
 int main(void) {
-    printf("%d\n", conta_parole("che bella giornata"));
-    printf("%d\n", conta_parole("   che   bella  giornata  "));
-    printf("%d\n", conta_parole(""));
+    printf("%d\n", count_words("che bella giornata"));
+    printf("%d\n", count_words("   che   bella  giornata  "));
+    printf("%d\n", count_words(""));
     return 0;
 }
 
-int conta_parole(char s[]) {
-    int i, parole = 0, dentro = 0;
+int count_words(char s[]) {
+    int i, words = 0, in_word = 0;
 
     for (i = 0; s[i] != '\0'; i++) {
         if (s[i] == ' ')
-            dentro = 0;
-        else if (!dentro) {        /* inizia una nuova parola */
-            dentro = 1;
-            parole++;
+            in_word = 0;
+        else if (!in_word) {        /* inizia una nuova parola */
+            in_word = 1;
+            words++;
         }
     }
-    return parole;
+    return words;
 }
 ```
 
@@ -454,15 +454,15 @@ int conta_parole(char s[]) {
 0
 ```
 
-Con la stessa variabile `dentro` si possono trasformare le **iniziali** delle parole in maiuscole (`cHe bElLA` → `Che Bella`): il carattere che apre una parola si porta in maiuscolo, gli altri in minuscolo. Lo vedremo nell'eserciziario.
+Con la stessa variabile `in_word` si possono trasformare le **iniziali** delle parole in maiuscole (`cHe bElLA` → `Che Bella`): il carattere che apre una parola si porta in maiuscolo, gli altri in minuscolo. Lo vedremo nell'eserciziario.
 
 ### Esercizio 15.3 — Gli hashtag
 
 Un social network accetta un hashtag se comincia con `#`, è seguito da almeno un carattere e contiene solo lettere, cifre e `_` (niente spazi né accenti).
 
 1. Individua i casi limite: `#`, `##ciao`, `#ciao mondo`, `#2026`, `#Gita_Roma`. Quali sono validi?
-2. Scrivi `int hashtag_valido(char h[])`, con un ciclo fino al terminatore e le funzioni di `ctype.h`, e provala con i casi del punto 1.
-3. Scrivi una funzione che conta quanti `#` ci sono in un post letto con `leggi_riga`. Un post contiene anche le menzioni (`@nome`) e gli emoji: ti servono per questo conteggio?
+2. Scrivi `int is_valid_hashtag(char h[])`, con un ciclo fino al terminatore e le funzioni di `ctype.h`, e provala con i casi del punto 1.
+3. Scrivi una funzione che conta quanti `#` ci sono in un post letto con `read_line`. Un post contiene anche le menzioni (`@nome`) e gli emoji: ti servono per questo conteggio?
 
 ## 15.4 La libreria `string.h`
 
@@ -483,17 +483,17 @@ Le operazioni più comuni sulle stringhe sono già pronte nella libreria `string
 
 int main(void) {
     char user[16];
-    char saluto[32];
+    char greeting[32];
     char pass[21] = "Gatto!2026";
-    char conferma[21] = "Gatto!2026";
+    char confirm[21] = "Gatto!2026";
 
     strcpy(user, "anna");
-    strcpy(saluto, "Benvenuto, ");
-    strcat(saluto, user);
-    strcat(saluto, "!");
-    printf("%s (%zu caratteri)\n", saluto, strlen(saluto));
+    strcpy(greeting, "Benvenuto, ");
+    strcat(greeting, user);
+    strcat(greeting, "!");
+    printf("%s (%zu caratteri)\n", greeting, strlen(greeting));
 
-    if (strcmp(pass, conferma) == 0)
+    if (strcmp(pass, confirm) == 0)
         printf("Le password coincidono\n");
     else
         printf("Le password sono diverse\n");
@@ -512,11 +512,11 @@ Come per gli array (sezione 14.2), una stringa non si assegna e non si confronta
 
 ```c
 user = "anna";                 /* ERRORE: assignment to expression with array type */
-if (pass == conferma)          /* SBAGLIATO: nessun avviso, ma confronta gli indirizzi */
+if (pass == confirm)          /* SBAGLIATO: nessun avviso, ma confronta gli indirizzi */
 if (pass == "Gatto!2026")      /* SBAGLIATO: il gcc avvisa */
 ```
 
-Il secondo caso è il più pericoloso: `pass` e `conferma` sono due array diversi, quindi i loro indirizzi sono sempre diversi e la condizione è **sempre falsa**, anche quando le password coincidono. Il `gcc` 8.1 non dà nessun avviso. Nel terzo caso, con una costante, avvisa: `comparison with string literal results in unspecified behavior [-Waddress]`. Due stringhe si confrontano **sempre** con `strcmp`.
+Il secondo caso è il più pericoloso: `pass` e `confirm` sono due array diversi, quindi i loro indirizzi sono sempre diversi e la condizione è **sempre falsa**, anche quando le password coincidono. Il `gcc` 8.1 non dà nessun avviso. Nel terzo caso, con una costante, avvisa: `comparison with string literal results in unspecified behavior [-Waddress]`. Due stringhe si confrontano **sempre** con `strcmp`.
 
 ### L'ordine delle stringhe
 
@@ -526,18 +526,18 @@ Il secondo caso è il più pericoloso: `pass` e `conferma` sono due array divers
 #include <stdio.h>
 #include <string.h>
 
-void ordine(char a[], char b[]);
+void order(char a[], char b[]);
 
 int main(void) {
-    ordine("anna", "anna");
-    ordine("anna", "andrea");
-    ordine("Zeta", "alfa");
-    ordine("ciao", "ciaone");
-    ordine("Anna", "anna");
+    order("anna", "anna");
+    order("anna", "andrea");
+    order("Zeta", "alfa");
+    order("ciao", "ciaone");
+    order("Anna", "anna");
     return 0;
 }
 
-void ordine(char a[], char b[]) {
+void order(char a[], char b[]) {
     int r = strcmp(a, b);
 
     if (r < 0)
@@ -571,20 +571,20 @@ Le funzioni di `string.h` non hanno niente di magico: sono cicli fino al termina
 ```c
 #include <stdio.h>
 
-void copia(char dest[], char src[]);
-int confronta(char a[], char b[]);
+void copy(char dest[], char src[]);
+int compare(char a[], char b[]);
 
 int main(void) {
     char a[16];
 
-    copia(a, "anna");
+    copy(a, "anna");
     printf("[%s]\n", a);
-    printf("%d %d %d\n", confronta(a, "anna") == 0,
-           confronta(a, "andrea") > 0, confronta("Zeta", "alfa") < 0);
+    printf("%d %d %d\n", compare(a, "anna") == 0,
+           compare(a, "andrea") > 0, compare("Zeta", "alfa") < 0);
     return 0;
 }
 
-void copia(char dest[], char src[]) {
+void copy(char dest[], char src[]) {
     int i = 0;
 
     while (src[i] != '\0') {
@@ -594,7 +594,7 @@ void copia(char dest[], char src[]) {
     dest[i] = '\0';                /* il terminatore va copiato a parte */
 }
 
-int confronta(char a[], char b[]) {
+int compare(char a[], char b[]) {
     int i = 0;
 
     while (a[i] != '\0' && a[i] == b[i])
@@ -608,7 +608,7 @@ int confronta(char a[], char b[]) {
 1 1 1
 ```
 
-In `copia` il ciclo si ferma **prima** del terminatore, che quindi va scritto dopo il ciclo: dimenticarlo è uno degli errori più comuni. In `confronta` il ciclo avanza finché i caratteri sono uguali; se le stringhe sono uguali si ferma sui due terminatori e la differenza è 0. Non serve controllare anche `b[i] != '\0'`: se `b` finisce prima, `b[i]` è 0 e diverso da `a[i]`, e il ciclo si ferma.
+In `copy` il ciclo si ferma **prima** del terminatore, che quindi va scritto dopo il ciclo: dimenticarlo è uno degli errori più comuni. In `compare` il ciclo avanza finché i caratteri sono uguali; se le stringhe sono uguali si ferma sui due terminatori e la differenza è 0. Non serve controllare anche `b[i] != '\0'`: se `b` finisce prima, `b[i]` è 0 e diverso da `a[i]`, e il ciclo si ferma.
 
 ### Overflow: quando la destinazione è troppo piccola
 
@@ -628,13 +628,13 @@ warning: '__builtin_memcpy' writing 9 bytes into a region of size 5 overflows th
 Ma se la stringa da copiare è stata letta da tastiera, la sua lunghezza si conosce solo durante l'esecuzione, e il `gcc` **non dà nessun avviso**. Come per gli indici, non si può contare sul compilatore: il controllo spetta a chi scrive il programma, **prima** di copiare.
 
 ```c
-if (strlen(saluto) + strlen(user) < sizeof saluto)
-    strcat(saluto, user);
+if (strlen(greeting) + strlen(user) < sizeof greeting)
+    strcat(greeting, user);
 else
     printf("Nome troppo lungo\n");
 ```
 
-La condizione usa `<` e non `<=`, perché serve un posto anche per il terminatore. Il controllo più efficace, però, sta all'ingresso: se ogni stringa si legge con una capacità giusta (con `leggi_riga` o con `%15s`), la sua lunghezza è nota e le copie si possono dimensionare.
+La condizione usa `<` e non `<=`, perché serve un posto anche per il terminatore. Il controllo più efficace, però, sta all'ingresso: se ogni stringa si legge con una capacità giusta (con `read_line` o con `%15s`), la sua lunghezza è nota e le copie si possono dimensionare.
 
 > 📘 **Approfondimento — le versioni «con il limite».** `string.h` offre anche `strncpy(dest, src, n)` e `strncat(dest, src, n)`, che copiano al massimo `n` caratteri. Attenzione a `strncpy`: se `src` è lunga almeno `n`, **non** scrive il terminatore, e `dest` non è una stringa. Più comoda è `snprintf(dest, sizeof dest, "%s%s", a, b)` di `stdio.h`, una `printf` che scrive in una stringa e non supera mai la capacità indicata, terminatore compreso. Nel corso il metodo resta quello visto sopra: controllare le lunghezze prima di copiare.
 
@@ -662,7 +662,7 @@ La condizione usa `<` e non `<=`, perché serve un posto anche per il terminator
 
 Per un convegno si stampano i cartellini con la scritta `COGNOME, Nome`, al massimo 30 caratteri.
 
-1. Il programma legge nome e cognome con `leggi_riga` (anche con spazi, come `De Luca`), compone la scritta in un terzo array con `strcpy` e `strcat` e la stampa. Il cognome va in maiuscolo: quale funzione del capitolo usi?
+1. Il programma legge nome e cognome con `read_line` (anche con spazi, come `De Luca`), compone la scritta in un terzo array con `strcpy` e `strcat` e la stampa. Il cognome va in maiuscolo: quale funzione del capitolo usi?
 2. Che cosa succede con un nome e un cognome molto lunghi? Aggiungi il controllo della lunghezza prima di copiare e scegli che cosa stampare se la scritta non ci sta.
 3. Leggi due cognomi e stampali in ordine alfabetico con `strcmp`. Prova con `rossi` e `Bianchi`: il risultato è quello che ti aspetti? Come lo correggi?
 
@@ -672,14 +672,14 @@ Per un convegno si stampano i cartellini con la scritta `COGNOME, Nome`, al mass
 
 Una stringa passa a una funzione come ogni array: la funzione riceve l'**indirizzo** del primo carattere e lavora sulla stringa del chiamante (sezione 14.6). C'è però una differenza importante rispetto agli array di numeri:
 
-* una funzione che **legge** la stringa (`lunghezza`, `username_valido`, `punteggio`) **non** ha bisogno della dimensione, perché la fine è segnata dal terminatore;
-* una funzione che **scrive** una stringa più lunga di quella che c'era (`leggi_riga`) ha bisogno della **capacità**, per non andare oltre la fine.
+* una funzione che **legge** la stringa (`length`, `is_valid_username`, `score`) **non** ha bisogno della dimensione, perché la fine è segnata dal terminatore;
+* una funzione che **scrive** una stringa più lunga di quella che c'era (`read_line`) ha bisogno della **capacità**, per non andare oltre la fine.
 
-Una funzione non può restituire una stringa con `return`, come non può restituire un array: scrive il risultato in un array del chiamante, come `copia` e `strcpy`.
+Una funzione non può restituire una stringa con `return`, come non può restituire un array: scrive il risultato in un array del chiamante, come `copy` e `strcpy`.
 
 ### Il programma
 
-Il programma della registrazione si scompone dall'alto in basso (sezione 13.1): leggere una riga, portare in minuscolo, controllare lo username, controllare la password, gestire l'accesso. La funzione `controlla_password` non si limita a dire «sì» o «no»: restituisce un **codice** che dice quale regola è violata, e il `main` sceglie il messaggio.
+Il programma della registrazione si scompone dall'alto in basso (sezione 13.1): leggere una riga, portare in minuscolo, controllare lo username, controllare la password, gestire l'accesso. La funzione `check_password` non si limita a dire «sì» o «no»: restituisce un **codice** che dice quale regola è violata, e il `main` sceglie il messaggio.
 
 ```c
 #include <stdio.h>
@@ -688,55 +688,55 @@ Il programma della registrazione si scompone dall'alto in basso (sezione 13.1): 
 
 #define CAP_USER 16                /* username: al massimo 15 caratteri */
 #define CAP_PASS 21                /* password: al massimo 20 caratteri */
-#define TENTATIVI 3
+#define ATTEMPTS 3
 
-void leggi_riga(char s[], int cap);
-void in_minuscolo(char s[]);
-int username_valido(char u[]);
-int controlla_password(char p[], char u[]);
-int accedi(char user[], char pass[]);
+void read_line(char s[], int cap);
+void make_lower(char s[]);
+int is_valid_username(char u[]);
+int check_password(char p[], char u[]);
+int login(char user[], char pass[]);
 
 int main(void) {
-    char user[CAP_USER], pass[CAP_PASS], conferma[CAP_PASS];
-    int esito;
+    char user[CAP_USER], pass[CAP_PASS], confirm[CAP_PASS];
+    int outcome;
 
     do {
         printf("Username: ");
-        leggi_riga(user, CAP_USER);
-        in_minuscolo(user);
-    } while (!username_valido(user));
+        read_line(user, CAP_USER);
+        make_lower(user);
+    } while (!is_valid_username(user));
 
     do {
         printf("Password: ");
-        leggi_riga(pass, CAP_PASS);
-        esito = controlla_password(pass, user);
-        if (esito == 1)
+        read_line(pass, CAP_PASS);
+        outcome = check_password(pass, user);
+        if (outcome == 1)
             printf("Almeno 8 caratteri\n");
-        else if (esito == 2)
+        else if (outcome == 2)
             printf("Servono maiuscole, minuscole, cifre e simboli\n");
-        else if (esito == 3)
+        else if (outcome == 3)
             printf("Niente spazi\n");
-        else if (esito == 4)
+        else if (outcome == 4)
             printf("Non deve contenere lo username\n");
         else {
             printf("Conferma: ");
-            leggi_riga(conferma, CAP_PASS);
-            if (strcmp(pass, conferma) != 0) {
+            read_line(confirm, CAP_PASS);
+            if (strcmp(pass, confirm) != 0) {
                 printf("Le due password sono diverse\n");
-                esito = 5;
+                outcome = 5;
             }
         }
-    } while (esito != 0);
+    } while (outcome != 0);
     printf("Utente %s registrato\n", user);
 
-    if (accedi(user, pass))
+    if (login(user, pass))
         printf("Accesso riuscito\n");
     else
         printf("Account bloccato\n");
     return 0;
 }
 
-void leggi_riga(char s[], int cap) {
+void read_line(char s[], int cap) {
     int i = 0;
     int c;
 
@@ -755,7 +755,7 @@ void leggi_riga(char s[], int cap) {
     }
 }
 
-void in_minuscolo(char s[]) {
+void make_lower(char s[]) {
     int i;
 
     for (i = 0; s[i] != '\0'; i++)
@@ -763,7 +763,7 @@ void in_minuscolo(char s[]) {
             s[i] = s[i] - 'A' + 'a';
 }
 
-int username_valido(char u[]) {
+int is_valid_username(char u[]) {
     int i;
 
     if (!isalpha(u[0]))
@@ -775,10 +775,10 @@ int username_valido(char u[]) {
 }
 
 /* 0 = valida, 1 = corta, 2 = manca un tipo di carattere, 3 = spazi, 4 = contiene lo username */
-int controlla_password(char p[], char u[]) {
+int check_password(char p[], char u[]) {
     int i;
-    int maiuscola = 0, minuscola = 0, cifra = 0, simbolo = 0;
-    char minus[CAP_PASS];
+    int has_upper = 0, has_lower = 0, has_digit = 0, has_symbol = 0;
+    char lower_copy[CAP_PASS];
 
     if (strlen(p) < 8)
         return 1;
@@ -786,36 +786,36 @@ int controlla_password(char p[], char u[]) {
         if (isspace(p[i]))
             return 3;
         if (isupper(p[i]))
-            maiuscola = 1;
+            has_upper = 1;
         else if (islower(p[i]))
-            minuscola = 1;
+            has_lower = 1;
         else if (isdigit(p[i]))
-            cifra = 1;
+            has_digit = 1;
         else if (ispunct(p[i]))
-            simbolo = 1;
+            has_symbol = 1;
     }
-    if (!(maiuscola && minuscola && cifra && simbolo))
+    if (!(has_upper && has_lower && has_digit && has_symbol))
         return 2;
-    strcpy(minus, p);              /* c'e' posto: p e minus hanno la stessa capacita' */
-    in_minuscolo(minus);
-    if (strstr(minus, u) != NULL)
+    strcpy(lower_copy, p);              /* c'e' posto: p e minus hanno la stessa capacita' */
+    make_lower(lower_copy);
+    if (strstr(lower_copy, u) != NULL)
         return 4;
     return 0;
 }
 
-int accedi(char user[], char pass[]) {
+int login(char user[], char pass[]) {
     char u[CAP_USER], p[CAP_PASS];
     int t;
 
-    for (t = 1; t <= TENTATIVI; t++) {
+    for (t = 1; t <= ATTEMPTS; t++) {
         printf("Accesso, username: ");
-        leggi_riga(u, CAP_USER);
-        in_minuscolo(u);
+        read_line(u, CAP_USER);
+        make_lower(u);
         printf("Accesso, password: ");
-        leggi_riga(p, CAP_PASS);
+        read_line(p, CAP_PASS);
         if (strcmp(u, user) == 0 && strcmp(p, pass) == 0)
             return 1;
-        printf("Dati errati (%d/%d)\n", t, TENTATIVI);
+        printf("Dati errati (%d/%d)\n", t, ATTEMPTS);
     }
     return 0;
 }
@@ -851,7 +851,7 @@ L'input non compare nell'output perché lo digita l'utente: nella prima riga, pe
 * `Anna_R!2026` ha tutti i tipi di carattere, ma contiene lo username: il controllo lavora su una **copia** in minuscolo, così trova `anna_r` anche se è scritto con le maiuscole;
 * al primo accesso la password `gatto!2026` è sbagliata, perché la password distingue le maiuscole; al secondo lo username `ANNA_R` è accettato, perché viene portato in minuscolo prima del confronto.
 
-La copia `minus` è sicura senza controlli: `p` è stata letta con capacità `CAP_PASS`, quindi la sua lunghezza è al massimo 20, e `minus` ha la stessa capacità.
+La copia `lower_copy` è sicura senza controlli: `p` è stata letta con capacità `CAP_PASS`, quindi la sua lunghezza è al massimo 20, e `lower_copy` ha la stessa capacità.
 
 ### Una password generata a caso
 
@@ -863,18 +863,18 @@ Molti siti propongono una password generata dal programma. Con `rand` (sezione 1
 #include <string.h>
 #include <time.h>
 
-#define LUNG 12
+#define LEN 12
 
 int main(void) {
-    char ammessi[] = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!?#$%&";
-    char pass[LUNG + 1];
-    int n = strlen(ammessi);
+    char allowed[] = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!?#$%&";
+    char pass[LEN + 1];
+    int n = strlen(allowed);
     int i;
 
     srand(time(NULL));
-    for (i = 0; i < LUNG; i++)
-        pass[i] = ammessi[rand() % n];
-    pass[LUNG] = '\0';
+    for (i = 0; i < LEN; i++)
+        pass[i] = allowed[rand() % n];
+    pass[LEN] = '\0';
     printf("Password proposta: %s\n", pass);
     return 0;
 }
@@ -884,14 +884,14 @@ int main(void) {
 Password proposta: uRj5XSAFLc&6
 ```
 
-L'output cambia a ogni esecuzione: quella riportata è un esempio. Nella stringa `ammessi` mancano di proposito i caratteri che si confondono (`I`, `l`, `O`, `0`, `1`, `o`). L'array `pass` ha un posto in più per il terminatore, scritto dopo il ciclo. Una password generata così non contiene sempre tutti i tipi di carattere: controllarla con `controlla_password`, e generarne un'altra se serve, è uno degli esercizi dell'eserciziario.
+L'output cambia a ogni esecuzione: quella riportata è un esempio. Nella stringa `allowed` mancano di proposito i caratteri che si confondono (`I`, `l`, `O`, `0`, `1`, `o`). L'array `pass` ha un posto in più per il terminatore, scritto dopo il ciclo. Una password generata così non contiene sempre tutti i tipi di carattere: controllarla con `check_password`, e generarne un'altra se serve, è uno degli esercizi dell'eserciziario.
 
 ### Esercizio 15.5 — Le targhe
 
 Le targhe italiane hanno il formato `AA000AA`: due lettere, tre cifre, due lettere (per esempio `GH125KL`).
 
 1. Elenca i casi da provare: una targa corretta, una con una lettera minuscola, una troppo corta, una con una cifra al posto di una lettera, una con uno spazio (`GH 125KL`).
-2. Scrivi `int targa_valida(char t[])`, che controlla la lunghezza e il tipo di carattere in ogni posizione. Conviene un ciclo unico con un `if` sulla posizione, o tre cicli?
+2. Scrivi `int is_valid_plate(char t[])`, che controlla la lunghezza e il tipo di carattere in ogni posizione. Conviene un ciclo unico con un `if` sulla posizione, o tre cicli?
 3. Gli utenti scrivono spesso la targa in minuscolo: scrivi una funzione che la porta in maiuscolo prima del controllo. La funzione deve ricevere anche la capacità dell'array? Perché?
 
 ## 15.6 Ricorsione con le stringhe
@@ -907,29 +907,29 @@ La funzione riceve la stringa e i due indici `i` e `j` delle estremità ancora d
 #include <string.h>
 #include <ctype.h>
 
-int palindroma(char s[], int i, int j);
+int is_palindrome(char s[], int i, int j);
 
 int main(void) {
     char a[] = "I topi non avevano nipoti";
     char b[] = "Anna";
     char c[] = "Anna va";
 
-    printf("%d\n", palindroma(a, 0, strlen(a) - 1));
-    printf("%d\n", palindroma(b, 0, strlen(b) - 1));
-    printf("%d\n", palindroma(c, 0, strlen(c) - 1));
+    printf("%d\n", is_palindrome(a, 0, strlen(a) - 1));
+    printf("%d\n", is_palindrome(b, 0, strlen(b) - 1));
+    printf("%d\n", is_palindrome(c, 0, strlen(c) - 1));
     return 0;
 }
 
-int palindroma(char s[], int i, int j) {
+int is_palindrome(char s[], int i, int j) {
     if (i >= j)                              /* caso base: niente da confrontare */
         return 1;
     if (s[i] == ' ')
-        return palindroma(s, i + 1, j);
+        return is_palindrome(s, i + 1, j);
     if (s[j] == ' ')
-        return palindroma(s, i, j - 1);
+        return is_palindrome(s, i, j - 1);
     if (tolower(s[i]) != tolower(s[j]))
         return 0;
-    return palindroma(s, i + 1, j - 1);
+    return is_palindrome(s, i + 1, j - 1);
 }
 ```
 
@@ -943,23 +943,23 @@ Il caso base è `i >= j`: gli indici si sono incontrati (numero dispari di carat
 
 ### La stringa al contrario
 
-Nella sezione 13.4 abbiamo stampato al contrario una riga letta con `getchar`, usando la pila come memoria. Con una stringa già in memoria basta un indice: la funzione si richiama sul carattere successivo e stampa il proprio **dopo** la chiamata, come `conta_su`.
+Nella sezione 13.4 abbiamo stampato al contrario una riga letta con `getchar`, usando la pila come memoria. Con una stringa già in memoria basta un indice: la funzione si richiama sul carattere successivo e stampa il proprio **dopo** la chiamata, come `count_up`.
 
 ```c
 #include <stdio.h>
 
-void stampa_rovescia(char s[], int i);
+void print_reversed(char s[], int i);
 
 int main(void) {
-    stampa_rovescia("arco", 0);
+    print_reversed("arco", 0);
     putchar('\n');
     return 0;
 }
 
-void stampa_rovescia(char s[], int i) {
+void print_reversed(char s[], int i) {
     if (s[i] == '\0')                        /* caso base: fine della stringa */
         return;
-    stampa_rovescia(s, i + 1);
+    print_reversed(s, i + 1);
     putchar(s[i]);
 }
 ```
@@ -977,17 +977,17 @@ L'idea ricorsiva è questa: per costruire tutti gli anagrammi, si sceglie a turn
 ```c
 #include <stdio.h>
 
-void anagrammi(char s[], int k);
-void scambia(char s[], int i, int j);
+void anagrams(char s[], int k);
+void swap(char s[], int i, int j);
 
 int main(void) {
-    char parola[] = "abc";
+    char word[] = "abc";
 
-    anagrammi(parola, 0);
+    anagrams(word, 0);
     return 0;
 }
 
-void anagrammi(char s[], int k) {
+void anagrams(char s[], int k) {
     int i;
 
     if (s[k] == '\0') {                      /* tutti i posti sono decisi */
@@ -995,13 +995,13 @@ void anagrammi(char s[], int k) {
         return;
     }
     for (i = k; s[i] != '\0'; i++) {
-        scambia(s, k, i);                    /* scelgo la lettera del posto k */
-        anagrammi(s, k + 1);                 /* sistemo il resto */
-        scambia(s, k, i);                    /* torno indietro */
+        swap(s, k, i);                    /* scelgo la lettera del posto k */
+        anagrams(s, k + 1);                 /* sistemo il resto */
+        swap(s, k, i);                    /* torno indietro */
     }
 }
 
-void scambia(char s[], int i, int j) {
+void swap(char s[], int i, int j) {
     char tmp = s[i];
 
     s[i] = s[j];
@@ -1018,29 +1018,29 @@ cba
 cab
 ```
 
-Rimettere le cose a posto dopo aver esplorato una scelta, per poterne provare un'altra, si chiama **backtracking** («tornare sui propri passi»): è la tecnica con cui si risolvono labirinti, sudoku e molti giochi. Qui non la approfondiamo; basta riconoscere lo schema «scegli, esplora, torna indietro». La funzione `scambia` riceve un array, quindi può modificarlo: è la versione per stringhe di `scambia` della sezione 13.7.
+Rimettere le cose a posto dopo aver esplorato una scelta, per poterne provare un'altra, si chiama **backtracking** («tornare sui propri passi»): è la tecnica con cui si risolvono labirinti, sudoku e molti giochi. Qui non la approfondiamo; basta riconoscere lo schema «scegli, esplora, torna indietro». La funzione `swap` riceve un array, quindi può modificarlo: è la versione per stringhe di `swap` della sezione 13.7.
 
 ### Esercizio 15.6 — Le parole del cruciverba
 
 Un'app aiuta a risolvere i cruciverba e lavora su parole di sole lettere minuscole.
 
-1. Scrivi una funzione **ricorsiva** `int lung(char s[], int i)` che restituisce la lunghezza della stringa a partire dall'indice `i`. Qual è il caso base? Con quale chiamata si ottiene la lunghezza dell'intera parola?
+1. Scrivi una funzione **ricorsiva** `int len(char s[], int i)` che restituisce la lunghezza della stringa a partire dall'indice `i`. Qual è il caso base? Con quale chiamata si ottiene la lunghezza dell'intera parola?
 2. Scrivi una funzione ricorsiva che conta le vocali di una parola. Che cosa restituisce per la stringa vuota?
-3. Esegui `anagrammi` con `"ab"` e con `"aab"`. Quanti anagrammi stampa nel secondo caso? Sono tutti diversi? Perché?
+3. Esegui `anagrams` con `"ab"` e con `"aab"`. Quanti anagrammi stampa nel secondo caso? Sono tutti diversi? Perché?
 
 ## La libreria del capitolo
 
-Come nel Capitolo 14, le funzioni del capitolo diventano una libreria del corso: **`my_string`**. Le prime quattro rifanno le funzioni di `string.h` (sezione 15.4); le altre sono quelle che abbiamo scritto negli esempi, con un nome inglese:
+Come nel Capitolo 14, le funzioni del capitolo diventano una libreria del corso: **`my_string`**. Le prime quattro rifanno le funzioni di `string.h` (sezione 15.4); le altre sono quelle che abbiamo scritto negli esempi, con il prefisso `my_`:
 
 | Nel capitolo | Nella libreria |
 |---|---|
-| `lunghezza` | `my_strlen` |
-| `copia` | `my_strcpy` |
+| `length` | `my_strlen` |
+| `copy` | `my_strcpy` |
 | `strcat` (sezione 15.4) | `my_strcat` |
-| `confronta` | `my_strcmp` |
-| `leggi_riga` | `my_read_line` |
-| `in_minuscolo` | `my_strlower` |
-| `conta_parole` | `my_count_words` |
+| `compare` | `my_strcmp` |
+| `read_line` | `my_read_line` |
+| `make_lower` | `my_strlower` |
+| `count_words` | `my_count_words` |
 
 Il prefisso `my_` non è un vezzo. Una funzione propria chiamata `strlen` entra in conflitto con quella della libreria standard: se il programma include `string.h` il `gcc` dà l'errore `conflicting types for 'strlen'`, e anche senza `string.h` avvisa `conflicting types for built-in function 'strlen'`, perché il compilatore conosce già quella funzione. Il prefisso evita il conflitto e dice a colpo d'occhio da quale libreria viene una funzione.
 
@@ -1091,10 +1091,10 @@ Nei commenti c'è quello che la sezione 15.5 dice dei parametri: le funzioni che
 Il progetto di ognuno, che dal Capitolo 14 conserva i dati in array, può ora gestire **testo**. Qualche idea:
 
 * un **accesso** all'avvio, con username e password e tre tentativi, riprendendo le funzioni della sezione 15.5;
-* un **nome** per l'utente o per la sessione, letto con `leggi_riga` e usato nei messaggi (`Ciao, Anna!`);
+* un **nome** per l'utente o per la sessione, letto con `read_line` e usato nei messaggi (`Ciao, Anna!`);
 * i **comandi** del menu scritti a parole invece che con un numero (`aggiungi`, `mostra`, `esci`), riconosciuti con `strcmp` dopo averli portati in minuscolo.
 
-Ogni stringa letta va dichiarata con una capacità simbolica (`#define CAP_NOME 31`) e letta con `leggi_riga`, mai con `%s` senza larghezza. Memorizzare **più** nomi, per esempio uno per ogni elemento dello storico, richiede un array di stringhe: è una matrice di `char`, e la vedremo nel Capitolo 16.
+Ogni stringa letta va dichiarata con una capacità simbolica (`#define CAP_NAME 31`) e letta con `read_line`, mai con `%s` senza larghezza. Memorizzare **più** nomi, per esempio uno per ogni elemento dello storico, richiede un array di stringhe: è una matrice di `char`, e la vedremo nel Capitolo 16.
 
 ## Domande di comprensione
 
@@ -1103,7 +1103,7 @@ Ogni stringa letta va dichiarata con una capacità simbolica (`#define CAP_NOME 
 3. Che differenza c'è tra `sizeof s` e `strlen(s)`? Quanto valgono per `char s[20] = "ciao"`? Perché, dentro una funzione che riceve `char s[]`, `sizeof s` vale 8?
 4. Che differenza c'è tra leggere con `scanf("%15s", s)` e con `fgets(s, sizeof s, stdin)`? Perché dopo `fgets` si toglie l'a capo? Che cosa succede se la riga è troppo lunga?
 5. Perché, dopo una `scanf("%d", &n)`, una `fgets` sembra non leggere niente? Come si rimedia?
-6. Perché `if (pass == conferma)` è sbagliato anche se compila senza avvisi? Perché il risultato di `strcmp` si confronta con 0 e non con `-1` o `1`? Perché `"Zeta"` viene prima di `"alfa"`?
+6. Perché `if (pass == confirm)` è sbagliato anche se compila senza avvisi? Perché il risultato di `strcmp` si confronta con 0 e non con `-1` o `1`? Perché `"Zeta"` viene prima di `"alfa"`?
 7. In che cosa `strcpy` e `strcat` somigliano a un indice fuori dai limiti? Quando il compilatore se ne accorge, e quando no? Come si evita il problema?
 8. Nelle funzioni ricorsive su una stringa, qual è il caso base? Che cosa significa, negli anagrammi, «tornare indietro»?
 
