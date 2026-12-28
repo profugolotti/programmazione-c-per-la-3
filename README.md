@@ -17,6 +17,7 @@ Dispense ed eserciziari del corso. Il materiale si aggiorna automaticamente dura
 - [CAPITOLO 11: Iterazione in C](dispense/cap11_iterazione.md)
 - [CAPITOLO 12: Funzioni di libreria](dispense/cap12_funzioni_di_libreria.md)
 - [CAPITOLO 13: Funzioni proprie](dispense/cap13_funzioni.md)
+- [CAPITOLO 14: Array monodimensionali](dispense/cap14_array.md)
 
 ## Eserciziari
 
@@ -34,3 +35,4 @@ Dispense ed eserciziari del corso. Il materiale si aggiorna automaticamente dura
 - [ESERCIZIARIO DI INFORMATICA — Iterazione in C: palestra extra sui cicli](eserciziari/cap11_ese_palestra_extra_cicli.md)
 - [ESERCIZIARIO DI INFORMATICA — Funzioni di libreria](eserciziari/cap12_ese_funzioni_di_libreria.md)
 - [ESERCIZIARIO DI INFORMATICA — Funzioni proprie](eserciziari/cap13_ese_funzioni.md)
+- [ESERCIZIARIO DI INFORMATICA — Array monodimensionali](eserciziari/cap14_ese_array.md)
