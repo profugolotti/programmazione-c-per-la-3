@@ -622,7 +622,7 @@ void r(char s[], int i) {
 }
 ```
 
-Che cosa stampa `r("computer", 0)`? Quali caratteri escono durante la discesa delle chiamate e quali durante la risalita? Quanti RDA di `r` ci sono al massimo nella pila?
+Che cosa stampa `r("computer", 0)`? Quali caratteri escono durante la discesa delle chiamate e quali durante la risalita? Quanti RDA di `r` ci sono al massimo nello stack?
 
 ### Q15.08 · Completa la tabella
 

@@ -113,7 +113,7 @@ Per questo `char c = "a";` e `if (user[0] == "a")` sono sbagliati: il `gcc` li c
 
 Il terzo caso è la trappola più subdola: il programma compila pulito e sbaglia più avanti, quando `strlen` o `printf` cercano la fine. La regola è semplice: **la capacità è sempre la lunghezza massima più uno**. Un PIN di 4 cifre si memorizza in `char pin[5]`.
 
-> **Una riga sui puntatori.** Si incontra anche la scrittura `char *p = "ciao";`: qui `p` è un puntatore (sezione 13.6) a una costante stringa che il programma **non può modificare**; un'assegnazione come `p[0] = 'C';` compila, ma il programma va in crash. Nel corso usiamo sempre gli array, `char s[] = "ciao";`, che si possono modificare; i puntatori a carattere li riprenderemo nel Capitolo 18.
+> **Una riga sui pointer.** Si incontra anche la scrittura `char *p = "ciao";`: qui `p` è un pointer (sezione 13.6) a una costante stringa che il programma **non può modificare**; un'assegnazione come `p[0] = 'C';` compila, ma il programma va in crash. Nel corso usiamo sempre gli array, `char s[] = "ciao";`, che si possono modificare; i pointer a carattere li riprenderemo nel Capitolo 18.
 
 ### Esercizio 15.1 — Il messaggio SMS
 
@@ -638,7 +638,7 @@ La condizione usa `<` e non `<=`, perché serve un posto anche per il terminator
 
 > 📘 **Approfondimento — le versioni «con il limite».** `string.h` offre anche `strncpy(dest, src, n)` e `strncat(dest, src, n)`, che copiano al massimo `n` caratteri. Attenzione a `strncpy`: se `src` è lunga almeno `n`, **non** scrive il terminatore, e `dest` non è una stringa. Più comoda è `snprintf(dest, sizeof dest, "%s%s", a, b)` di `stdio.h`, una `printf` che scrive in una stringa e non supera mai la capacità indicata, terminatore compreso. Nel corso il metodo resta quello visto sopra: controllare le lunghezze prima di copiare.
 
-> 📘 **Approfondimento — cercare dentro una stringa.** `strchr(s, c)` cerca il carattere `c` in `s`, `strstr(s, t)` cerca la stringa `t` dentro `s`; entrambe restituiscono `NULL` se non trovano niente (il risultato, quando c'è, è l'indirizzo del punto trovato, un puntatore: Capitolo 18). Per la regola «la password non deve contenere lo username» basta quindi `if (strstr(pass, user) != NULL)`. MinGW offre anche funzioni **non standard** come `stricmp` (confronto senza distinguere maiuscole e minuscole) e `strupr` e `strlwr` (tutto maiuscolo o minuscolo): come quelle di `conio.h` (sezione 12.6), con altri compilatori possono mancare.
+> 📘 **Approfondimento — cercare dentro una stringa.** `strchr(s, c)` cerca il carattere `c` in `s`, `strstr(s, t)` cerca la stringa `t` dentro `s`; entrambe restituiscono `NULL` se non trovano niente (il risultato, quando c'è, è l'indirizzo del punto trovato, un pointer: Capitolo 18). Per la regola «la password non deve contenere lo username» basta quindi `if (strstr(pass, user) != NULL)`. MinGW offre anche funzioni **non standard** come `stricmp` (confronto senza distinguere maiuscole e minuscole) e `strupr` e `strlwr` (tutto maiuscolo o minuscolo): come quelle di `conio.h` (sezione 12.6), con altri compilatori possono mancare.
 
 ### Errori tipici
 
@@ -943,7 +943,7 @@ Il caso base è `i >= j`: gli indici si sono incontrati (numero dispari di carat
 
 ### La stringa al contrario
 
-Nella sezione 13.4 abbiamo stampato al contrario una riga letta con `getchar`, usando la pila come memoria. Con una stringa già in memoria basta un indice: la funzione si richiama sul carattere successivo e stampa il proprio **dopo** la chiamata, come `count_up`.
+Nella sezione 13.4 abbiamo stampato al contrario una riga letta con `getchar`, usando lo stack come memoria. Con una stringa già in memoria basta un indice: la funzione si richiama sul carattere successivo e stampa il proprio **dopo** la chiamata, come `count_up`.
 
 ```c
 #include <stdio.h>

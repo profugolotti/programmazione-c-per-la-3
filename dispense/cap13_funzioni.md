@@ -6,29 +6,29 @@ Un gruppo di studenti vuole costruire una **calcolatrice** da riga di comando. P
 
 Nel Capitolo 12 abbiamo usato funzioni scritte da altri: `printf`, `sqrt`, `rand`. Ora impariamo a scrivere le nostre. Una funzione dà un **nome** a un pezzo di programma: lo si scrive una volta e lo si usa quante volte serve; lo si prova da solo; lo si cambia in un posto solo. Il `main` diventa il **direttore** che chiama gli specialisti.
 
-In questo capitolo vediamo come si scrive e si chiama una funzione, che cosa succede in memoria a ogni chiamata (la **pila** e i **record di attivazione**), come una funzione può chiamare sé stessa (la **ricorsione**), dove vivono le variabili e per quanto tempo, che cosa sono i **puntatori** e come permettono a una funzione di modificare le variabili di chi la chiama. Alla fine dividiamo il programma in più **file**, con un file di intestazione (*header*) e una libreria personale.
+In questo capitolo vediamo come si scrive e si chiama una funzione, che cosa succede in memoria a ogni chiamata (lo **stack**, cioè la pila, e i **record di attivazione**), come una funzione può chiamare sé stessa (la **ricorsione**, *recursion*), dove vivono le variabili e per quanto tempo, che cosa sono i **pointer** (puntatori) e come permettono a una funzione di modificare le variabili di chi la chiama. Alla fine dividiamo il programma in più **file**, con un **header file** (file di intestazione) e una libreria (*library*) personale.
 
 > **Nomi in inglese.** Da questo capitolo i nomi delle funzioni, delle variabili e delle costanti sono in **inglese** (`sum`, `is_prime`, `swap`, `total`), come nelle librerie e nei progetti reali, dove il codice lo leggono persone di tutto il mondo. I messaggi stampati e i commenti restano in italiano.
 
 ## Definizioni chiave
 
 * **Sottoprogramma:** blocco di codice con un nome, zero o più **parametri** e al più un **valore restituito**. Si distinguono la **funzione**, che restituisce un valore, e la **procedura**, che non ne restituisce. In C sono tutte funzioni: una procedura è una funzione `void`.
-* **Prototipo (dichiarazione, o firma):** riga che dice come si chiama una funzione, di che tipo sono i parametri e il risultato; permette di chiamarla prima della sua definizione.
+* **Prototipo** (*prototype*; dichiarazione, o firma): riga che dice come si chiama una funzione, di che tipo sono i parametri e il risultato; permette di chiamarla prima della sua definizione.
 * **Definizione:** il codice completo della funzione: l'**intestazione** (o testata), cioè la prima riga, e il **corpo** tra graffe.
 * **Chiamata (o invocazione):** messa in esecuzione della funzione, in un'espressione o in un'istruzione. Chi chiama è il **chiamante**, la funzione chiamata è il **chiamato**.
 * **Parametri formali e attuali:** i formali sono le variabili elencate nell'intestazione, e fanno da variabili locali della funzione; gli attuali (o *argomenti*) sono i valori passati nella chiamata.
 * **`void`:** tipo che indica «nessun valore»: una funzione `void` non restituisce niente.
-* **Passaggio per valore:** la funzione riceve una **copia** degli argomenti; modificarla non cambia l'originale.
-* **Segmenti:** le parti in cui è divisa la memoria di un programma in esecuzione: codice, dati, heap, pila.
-* **Pila (*stack*):** segmento di memoria, gestito con la logica LIFO, in cui si impilano i record di attivazione delle funzioni in esecuzione.
+* **Passaggio per valore** (*pass by value*): la funzione riceve una **copia** degli argomenti; modificarla non cambia l'originale.
+* **Segment** (segmenti): le parti in cui è divisa la memoria di un programma in esecuzione: codice, dati, heap, stack.
+* **Stack** (pila): segment di memoria, gestito con la logica LIFO, in cui si impilano i record di attivazione delle funzioni in esecuzione.
 * **Record di attivazione (RDA):** blocco di memoria creato a ogni chiamata, che contiene i parametri, le variabili locali, il valore di ritorno e l'indirizzo a cui tornare.
-* **Ricorsione:** tecnica in cui una funzione chiama sé stessa; ha un **caso base** (si ferma) e un **passo ricorsivo** (si avvicina al caso base).
-* **Ambito (*scope*) o visibilità:** la parte di programma in cui un nome è visibile.
-* **Tempo di vita (durata, *life-time*):** il periodo dell'esecuzione in cui una variabile esiste in memoria.
-* **Mascheramento (*shadowing*):** una variabile dichiarata in un blocco interno nasconde una variabile omonima esterna.
-* **Puntatore:** variabile che contiene l'**indirizzo** di un'altra variabile.
-* **Passaggio per indirizzo:** la funzione riceve gli indirizzi delle variabili e può modificarle.
-* **Modulo:** coppia di file (l'*header* `.h`, il file sorgente con i prototipi, e il `.c` con le definizioni) che raccoglie funzioni dello stesso argomento. Attenzione ai nomi: l'**intestazione** di una funzione è la sua prima riga, il **file di intestazione** (*header*) è il file `.h`.
+* **Ricorsione** (*recursion*): tecnica in cui una funzione chiama sé stessa; ha un **caso base** (*base case*: si ferma) e un **passo ricorsivo** (si avvicina al caso base).
+* **Scope** (ambito o visibilità): la parte di programma in cui un nome è visibile.
+* **Lifetime** (tempo di vita, durata): il periodo dell'esecuzione in cui una variabile esiste in memoria.
+* **Shadowing** (mascheramento): una variabile dichiarata in un blocco interno nasconde una variabile omonima esterna.
+* **Pointer** (puntatore): variabile che contiene l'**indirizzo** (*address*) di un'altra variabile.
+* **Passaggio per indirizzo** (*pass by address*): la funzione riceve gli indirizzi delle variabili e può modificarle.
+* **Modulo:** coppia di file (l'*header* `.h`, il file sorgente con i prototipi, e il `.c` con le definizioni) che raccoglie funzioni dello stesso argomento. Attenzione ai nomi: l'**intestazione** di una funzione è la sua prima riga, l'**header file** (file di intestazione) è il file `.h`.
 
 ## 13.1 Dalle funzioni degli altri alle nostre
 
@@ -229,7 +229,7 @@ error: too few arguments to function 'sum'
 
 **4. Mettere il tipo nella chiamata.** `sum(int x, y)` è la sintassi di una definizione, non di una chiamata: nella chiamata si scrivono solo i valori.
 
-**5. Un solo risultato.** Una funzione restituisce **al più un valore**. Se ne servono due (il quoziente *e* il resto di una divisione) il `return` non basta: servono i puntatori, che vedremo nella sezione 13.7.
+**5. Un solo risultato.** Una funzione restituisce **al più un valore**. Se ne servono due (il quoziente *e* il resto di una divisione) il `return` non basta: servono i pointer, che vedremo nella sezione 13.7.
 
 **6. Prototipo e definizione diversi.** Il prototipo promette `int mean(int a, int b);`, ma poi la definizione comincia con `double mean(int a, int b)`:
 
@@ -297,39 +297,39 @@ Dentro la funzione lo scambio è riuscito; fuori no. Il motivo è il **passaggio
 | `a` | `swap` | 3 (copia di `x`) | 5 |
 | `b` | `swap` | 5 (copia di `y`) | 3 |
 
-La figura mostra la **pila** (sezione 13.3) nei tre momenti. Ogni chiamata ha il suo blocco di memoria, disegnato come una fascia: a sinistra c'è la chiamata, con i valori passati, dentro le variabili. `a` e `b` sono variabili **diverse** da `x` e `y`, in un'altra fascia; quando `swap` termina, la sua fascia viene eliminata (è barrata) e `x` e `y` non sono cambiate.
+La figura mostra lo **stack** (sezione 13.3) nei tre momenti. Ogni chiamata ha il suo blocco di memoria, disegnato come una fascia: a sinistra c'è la chiamata, con i valori passati, dentro le variabili. `a` e `b` sono variabili **diverse** da `x` e `y`, in un'altra fascia; quando `swap` termina, la sua fascia viene eliminata (è barrata) e `x` e `y` non sono cambiate.
 
-![La pila durante swap(3, 5): a e b sono copie di x e y; lo scambio avviene tra le copie, che spariscono al ritorno](../immagini/cap13_pila_scambia_valore.png)
+![Lo stack durante swap(3, 5): a e b sono copie di x e y; lo scambio avviene tra le copie, che spariscono al ritorno](../immagini/cap13_pila_scambia_valore.png)
 
 Questa è una **protezione**: una funzione non può rovinare per errore le variabili di chi la chiama. Ma è anche un limite: con il solo `return` una funzione restituisce un solo valore e non può modificare le variabili del `main`. Come fa allora `scanf` a scrivere dentro `x`? Perché riceve non il valore, ma l'**indirizzo** di `x` (è il significato di `&x`). Lo vedremo nelle sezioni 13.6 e 13.7. Prima, però, vogliamo capire che cosa succede esattamente in memoria a ogni chiamata.
 
-## 13.3 L'ambiente di esecuzione: la pila e i record di attivazione
+## 13.3 L'ambiente di esecuzione: lo stack e i record di attivazione
 
-Quando un programma parte, il sistema operativo gli assegna della memoria divisa in parti, dette **segmenti**. L'insieme dei segmenti è l'**ambiente di esecuzione** del programma.
+Quando un programma parte, il sistema operativo gli assegna della memoria divisa in parti, dette **segment**. L'insieme dei segment è l'**ambiente di esecuzione** del programma.
 
-| Segmento | Nome inglese | Che cosa contiene |
+| Segment | Nome inglese | Che cosa contiene |
 |---|---|---|
 | **Codice** | *code* o *text* | il codice macchina del programma, già compilato, e le costanti come le stringhe tra virgolette; è di sola lettura |
 | **Dati** (statici) | *data* | le variabili globali e `static` (sezione 13.5) |
 | **Heap** | *heap* | la memoria richiesta durante l'esecuzione, le variabili **dinamiche** (Capitolo 18) |
-| **Pila** | *stack* | i dati delle funzioni in esecuzione: i record di attivazione |
+| **Stack** | pila | i dati delle funzioni in esecuzione: i record di attivazione |
 
-Per ogni chiamata di funzione il programma crea nella pila un blocco, il **record di attivazione** (RDA): la struttura che contiene tutta la memoria necessaria per eseguire quella chiamata, cioè:
+Per ogni chiamata di funzione il programma crea nello stack un blocco, il **record di attivazione** (RDA): la struttura che contiene tutta la memoria necessaria per eseguire quella chiamata, cioè:
 
 * i **parametri** formali (le copie degli argomenti);
 * le **variabili locali**;
 * lo spazio per il **valore di ritorno**, se la funzione non è `void`;
 * l'**indirizzo di ritorno**: il punto del chiamante da cui riprendere quando la funzione finisce.
 
-La funzione che chiama si chiama **chiamante**, quella chiamata **chiamato**. Un RDA nasce quando si chiama e **sparisce** quando la funzione termina. Gli RDA si impilano uno sopra l'altro: l'ultimo arrivato è il primo a uscire (*last in, first out*, **LIFO**); per questo si parla di **pila**, come una pila di piatti. Il contrario è la **coda** (*queue*): il primo arrivato è il primo a uscire (*first in, first out*, **FIFO**), come la fila alla cassa.
+La funzione che chiama si chiama **chiamante**, quella chiamata **chiamato**. Un RDA nasce quando si chiama e **sparisce** quando la funzione termina. Gli RDA si impilano uno sopra l'altro: l'ultimo arrivato è il primo a uscire (*last in, first out*, **LIFO**); per questo si parla di **stack**, cioè di pila, come una pila di piatti. Il contrario è la **coda** (*queue*): il primo arrivato è il primo a uscire (*first in, first out*, **FIFO**), come la fila alla cassa.
 
 Il **processo di chiamata**, passo per passo:
 
 1. il chiamante calcola il valore degli argomenti;
-2. nella pila si crea l'RDA del chiamato e i valori vengono **copiati** nei parametri formali;
+2. nello stack si crea l'RDA del chiamato e i valori vengono **copiati** nei parametri formali;
 3. si salva l'indirizzo di ritorno e il controllo passa al chiamato;
 4. il chiamato esegue il corpo, lavorando sulle **sue** variabili;
-5. con `return` (o alla graffa finale) il valore di ritorno viene consegnato al chiamante, l'RDA viene **rimosso** e la pila recupera tutto il suo spazio;
+5. con `return` (o alla graffa finale) il valore di ritorno viene consegnato al chiamante, l'RDA viene **rimosso** e lo stack recupera tutto il suo spazio;
 6. il chiamante riprende dall'indirizzo di ritorno, cioè subito dopo la chiamata.
 
 Seguiamo un programma con tre funzioni:
@@ -364,7 +364,7 @@ int twice(int x) {
 risultato 14
 ```
 
-| Passo | Che cosa succede | La pila (dal basso verso l'alto) |
+| Passo | Che cosa succede | Lo stack (dal basso verso l'alto) |
 |---|---|---|
 | 1 | parte `main` | `main` (r = ?) |
 | 2 | `main` chiama `sum_doubles(3, 4)` | `main`, `sum_doubles` (a = 3, b = 4, s = ?) |
@@ -374,14 +374,14 @@ risultato 14
 | 6 | `twice` restituisce 8: il suo RDA sparisce | `main`, `sum_doubles` (s = 14 dopo la somma) |
 | 7 | `sum_doubles` restituisce 14 | `main` (r = 14) |
 
-La figura mostra la pila al passo 3:
+La figura mostra lo stack al passo 3:
 
-![La pila delle chiamate mentre twice(3) è in esecuzione](../immagini/cap13_pila_chiamate.png)
+![Lo stack delle chiamate mentre twice(3) è in esecuzione](../immagini/cap13_pila_chiamate.png)
 
-Dove si trova la pila? Nella figura seguente la memoria del programma è disegnata come una **mappa**: ogni quadretto è un **byte** e ogni riga ne contiene 16. L'indirizzo di un quadretto si legge come nella tabella ASCII del Capitolo 8: si accosta l'intestazione della **riga** (la parte alta, a sinistra) alla cifra della **colonna** (la parte bassa, in alto). Gli indirizzi bassi stanno in alto. Si vedono i quattro segmenti: il codice, con la stringa costante `"risultato %d
-"` (14 byte, compreso il terminatore), i dati statici (vuoti: il programma non ha variabili globali), lo heap e la pila con i tre RDA del passo 3, che occupano i 56 byte calcolati più avanti in «Quanto è grande un RDA». La pila parte dagli indirizzi alti e cresce verso quelli bassi: nella mappa, verso l'alto.
+Dove si trova lo stack? Nella figura seguente la memoria del programma è disegnata come una **mappa**: ogni quadretto è un **byte** e ogni riga ne contiene 16. L'indirizzo di un quadretto si legge come nella tabella ASCII del Capitolo 8: si accosta l'intestazione della **riga** (la parte alta, a sinistra) alla cifra della **colonna** (la parte bassa, in alto). Gli indirizzi bassi stanno in alto. Si vedono i quattro segment: il codice, con la stringa costante `"risultato %d
+"` (14 byte, compreso il terminatore), i dati statici (vuoti: il programma non ha variabili globali), lo heap e lo stack con i tre RDA del passo 3, che occupano i 56 byte calcolati più avanti in «Quanto è grande un RDA». Lo stack parte dagli indirizzi alti e cresce verso quelli bassi: nella mappa, verso l'alto.
 
-![Mappa della memoria del programma sum_doubles: segmento codice, dati, heap e pila con i tre RDA del passo 3](../immagini/cap13_mappa_segmenti.png)
+![Mappa della memoria del programma sum_doubles: segment codice, dati, heap e stack con i tre RDA del passo 3](../immagini/cap13_mappa_segmenti.png)
 
 Questo spiega tre fatti già incontrati:
 
@@ -389,7 +389,7 @@ Questo spiega tre fatti già incontrati:
 * le variabili locali **spariscono** quando la funzione termina, e per questo `swap` non poteva modificare `x` e `y`;
 * l'**indirizzo di ritorno** dice dove riprendere: lo stesso `twice` viene chiamato da due punti diversi e torna sempre al punto giusto.
 
-> ### 📘 Approfondimento – Vedere la pila
+> ### 📘 Approfondimento – Vedere lo stack
 >
 > Possiamo stampare l'indirizzo di una variabile con `%p` e `&` (il cast `(void *)` serve a `printf`; lo spiegheremo nella sezione 13.6):
 >
@@ -429,7 +429,7 @@ Questo spiega tre fatti già incontrati:
 > risultato 14
 > ```
 >
-> Gli indirizzi **scendono**: ogni RDA nuovo si trova a un indirizzo più basso di quello del chiamante (su questi computer la pila cresce verso gli indirizzi bassi). E le due chiamate a `twice` usano **lo stesso indirizzo**: il primo RDA è sparito e il secondo ha riutilizzato lo stesso posto.
+> Gli indirizzi **scendono**: ogni RDA nuovo si trova a un indirizzo più basso di quello del chiamante (su questi computer lo stack cresce verso gli indirizzi bassi). E le due chiamate a `twice` usano **lo stesso indirizzo**: il primo RDA è sparito e il secondo ha riutilizzato lo stesso posto.
 
 ### Quanto è grande un RDA
 
@@ -446,7 +446,7 @@ Usiamo un **modello** di computer a 64 bit con queste dimensioni:
 | `char` | 1 |
 | `int`, `float` | 4 |
 | `double`, `long long` | 8 |
-| un indirizzo: un puntatore (sezione 13.6) o l'indirizzo di ritorno | 8 |
+| un indirizzo: un pointer (sezione 13.6) o l'indirizzo di ritorno | 8 |
 
 Il programma di `sum_doubles`:
 
@@ -456,7 +456,7 @@ Il programma di `sum_doubles`:
 | `sum_doubles` | `a`, `b`: 2 · 4 = 8 | `s`: 4 | `int`: 4 | 8 | 24 |
 | `twice` | `x`: 4 | nessuna: 0 | `int`: 4 | 8 | 16 |
 
-Al passo 3 la pila contiene i tre RDA: 16 + 24 + 16 = **56 byte**. Altri due esempi:
+Al passo 3 lo stack contiene i tre RDA: 16 + 24 + 16 = **56 byte**. Altri due esempi:
 
 ```c
 void print_line(char c, int n) {
@@ -480,14 +480,14 @@ double mean3(double a, double b, double c) {
 
 Alcuni fatti che seguono da questo modello:
 
-* la dimensione di un RDA si conosce **già in compilazione**: il compilatore vede quanti parametri e quante variabili ha la funzione e di che tipo sono. Durante l'esecuzione cambia soltanto **quanti** RDA ci sono nella pila;
-* una stessa funzione può avere **più RDA** contemporaneamente nella pila: succede con la ricorsione (sezione 13.4);
-* finché il programma è in esecuzione la pila contiene **almeno un RDA**, quello di `main`;
-* quando una funzione termina, la pila recupera esattamente lo spazio del suo RDA, che verrà riusato dalla chiamata successiva: le variabili locali, grazie alla pila, **riusano** la memoria.
+* la dimensione di un RDA si conosce **già in compilazione**: il compilatore vede quanti parametri e quante variabili ha la funzione e di che tipo sono. Durante l'esecuzione cambia soltanto **quanti** RDA ci sono nello stack;
+* una stessa funzione può avere **più RDA** contemporaneamente nello stack: succede con la ricorsione (sezione 13.4);
+* finché il programma è in esecuzione lo stack contiene **almeno un RDA**, quello di `main`;
+* quando una funzione termina, lo stack recupera esattamente lo spazio del suo RDA, che verrà riusato dalla chiamata successiva: le variabili locali, grazie allo stack, **riusano** la memoria.
 
-Il modello è una semplificazione: il compilatore vero aggiunge spazio per i registri salvati e per allineare i dati, e nel riquadro precedente gli RDA reali risultano più grandi. Ma i pezzi sono quelli, e il calcolo mostra come crescono la pila e la memoria usata.
+Il modello è una semplificazione: il compilatore vero aggiunge spazio per i registri salvati e per allineare i dati, e nel riquadro precedente gli RDA reali risultano più grandi. Ma i pezzi sono quelli, e il calcolo mostra come crescono lo stack e la memoria usata.
 
-### Esercizio 13.2 — La pila a mano
+### Esercizio 13.2 — Lo stack a mano
 
 Un ristorante calcola il conto con queste funzioni:
 
@@ -508,10 +508,10 @@ int total(int first, int second) {
 Il `main` chiama `total(20, 30)`.
 
 1. Elenca **in ordine** tutte le chiamate e tutti i ritorni, con i valori restituiti.
-2. Disegna la pila nel momento in cui `with_service(30)` sta per restituire il suo valore: quali RDA ci sono e che cosa contengono (parametri, variabili locali)?
+2. Disegna lo stack nel momento in cui `with_service(30)` sta per restituire il suo valore: quali RDA ci sono e che cosa contengono (parametri, variabili locali)?
 3. Quante volte viene creato un RDA per `with_service` durante l'esecuzione? Quando sparisce il primo?
-4. Quanti RDA al massimo sono presenti contemporaneamente nella pila, `main` compreso?
-5. Con il modello della sezione (`int` 4 byte, indirizzi 8 byte) calcola la dimensione dell'RDA di `with_service` e di `total`, indicando i singoli termini. Quanti byte occupa la pila nel momento del punto 2, se l'RDA di `main` è di 16 byte?
+4. Quanti RDA al massimo sono presenti contemporaneamente nello stack, `main` compreso?
+5. Con il modello della sezione (`int` 4 byte, indirizzi 8 byte) calcola la dimensione dell'RDA di `with_service` e di `total`, indicando i singoli termini. Quanti byte occupa lo stack nel momento del punto 2, se l'RDA di `main` è di 16 byte?
 
 ## 13.4 Funzioni ricorsive
 
@@ -664,11 +664,11 @@ int main(void) {
 5 4 3 2 1 
 ```
 
-In `count_down` la stampa è **prima** della chiamata, quindi avviene durante l'**espansione**: i numeri escono nell'ordine in cui le chiamate scendono. In `count_up` la stampa è **dopo**, quindi avviene durante la **sostituzione**, quando la pila si svuota: i numeri escono in ordine inverso. La pila è una memoria «ultimo arrivato, primo ad uscire», e la ricorsione la sfrutta.
+In `count_down` la stampa è **prima** della chiamata, quindi avviene durante l'**espansione**: i numeri escono nell'ordine in cui le chiamate scendono. In `count_up` la stampa è **dopo**, quindi avviene durante la **sostituzione**, quando lo stack si svuota: i numeri escono in ordine inverso. Lo stack è una memoria «ultimo arrivato, primo ad uscire», e la ricorsione la sfrutta.
 
 ### La riga letta al contrario
 
-Un problema classico: leggere una riga di testo e stamparla **al contrario** (da «arco» a «ocra»). Con i cicli bisognerebbe memorizzare tutte le lettere prima di stamparle, cioè servirebbe un array (Capitolo 14). Con la ricorsione la **pila fa da memoria**: ogni chiamata legge un carattere e lo tiene nella propria variabile `c`; dopo la chiamata ricorsiva lo stampa, quando la pila si svuota.
+Un problema classico: leggere una riga di testo e stamparla **al contrario** (da «arco» a «ocra»). Con i cicli bisognerebbe memorizzare tutte le lettere prima di stamparle, cioè servirebbe un array (Capitolo 14). Con la ricorsione lo **stack fa da memoria**: ogni chiamata legge un carattere e lo tiene nella propria variabile `c`; dopo la chiamata ricorsiva lo stampa, quando lo stack si svuota.
 
 ```c
 #include <stdio.h>
@@ -697,9 +697,9 @@ OUTPUT
 ocra
 ```
 
-Il caso base è l'a capo (o la fine dell'input, `EOF`: senza questo controllo, a input finito la funzione si richiamerebbe all'infinito): la funzione non fa niente e la pila comincia a svuotarsi. Digitando `arco`, si creano quattro RDA, ognuno con la sua `c` (`'a'`, `'r'`, `'c'`, `'o'`); poi i ritorni stampano `o`, `c`, `r`, `a`. È lo stesso trucco di `print_binary`: la stampa sta **dopo** la chiamata.
+Il caso base è l'a capo (o la fine dell'input, `EOF`: senza questo controllo, a input finito la funzione si richiamerebbe all'infinito): la funzione non fa niente e lo stack comincia a svuotarsi. Digitando `arco`, si creano quattro RDA, ognuno con la sua `c` (`'a'`, `'r'`, `'c'`, `'o'`); poi i ritorni stampano `o`, `c`, `r`, `a`. È lo stesso trucco di `print_binary`: la stampa sta **dopo** la chiamata.
 
-### La ricorsione sulla pila
+### La ricorsione sullo stack
 
 Che cosa succede in memoria con `factorial(4)`? Ogni chiamata crea un RDA nuovo (sezione 13.3), che aspetta il risultato della chiamata successiva. Aggiungendo una stampa all'inizio della funzione si vede la **discesa**:
 
@@ -718,16 +718,16 @@ risultato 24
 | `factorial(2)` | `2 * factorial(1)` | 2 |
 | `factorial(1)` | niente: è il caso base | 1 |
 
-La pila **cresce** fino al caso base, con quattro RDA di `factorial` più quello di `main`; poi i ritorni **svuotano** la pila in ordine inverso, e ogni RDA, risvegliato, completa la moltiplicazione che aspettava. Ogni chiamata ha il **suo** `n`: sono quattro variabili diverse, ciascuna nel proprio RDA. Con il modello della sezione 13.3 ogni RDA di `factorial` misura 4 (`n`) + 4 (valore di ritorno) + 8 (indirizzo di ritorno) = 16 byte: al massimo della discesa la funzione occupa 4 · 16 = 64 byte, e `factorial(1000)` ne occuperebbe 16 000. La memoria usata dalla ricorsione cresce con la **profondità**.
+Lo stack **cresce** fino al caso base, con quattro RDA di `factorial` più quello di `main`; poi i ritorni **svuotano** lo stack in ordine inverso, e ogni RDA, risvegliato, completa la moltiplicazione che aspettava. Ogni chiamata ha il **suo** `n`: sono quattro variabili diverse, ciascuna nel proprio RDA. Con il modello della sezione 13.3 ogni RDA di `factorial` misura 4 (`n`) + 4 (valore di ritorno) + 8 (indirizzo di ritorno) = 16 byte: al massimo della discesa la funzione occupa 4 · 16 = 64 byte, e `factorial(1000)` ne occuperebbe 16 000. La memoria usata dalla ricorsione cresce con la **profondità**.
 
 Le due fasi hanno un nome:
 
-* **espansione:** la funzione richiama sé stessa finché raggiunge il caso base, e la pila cresce;
+* **espansione:** la funzione richiama sé stessa finché raggiunge il caso base, e lo stack cresce;
 * **sostituzione:** dal caso base in poi, la soluzione si ricostruisce **all'indietro**: ogni RDA riceve il valore restituito dalla chiamata sopra di lui, completa il calcolo e sparisce.
 
-La figura mostra i fotogrammi di `factorial(4)`, chiamata dal `main` con la variabile `num`: nella prima riga l'espansione, nella seconda la sostituzione. In ogni fotogramma la pila cresce verso l'alto.
+La figura mostra i fotogrammi di `factorial(4)`, chiamata dal `main` con la variabile `num`: nella prima riga l'espansione, nella seconda la sostituzione. In ogni fotogramma lo stack cresce verso l'alto.
 
-![I fotogrammi della pila di factorial(4): espansione e sostituzione](../immagini/cap13_fattoriale_fotogrammi.png)
+![I fotogrammi dello stack di factorial(4): espansione e sostituzione](../immagini/cap13_fattoriale_fotogrammi.png)
 
 ### Fibonacci e il costo della ricorsione
 
@@ -758,7 +758,7 @@ L'albero delle chiamate di `fib(5)` mostra un problema:
 | 9 | 34 | 67 |
 | 10 | 55 | 109 |
 
-Il numero di chiamate è `2 * fib(n) - 1`, e cresce quanto `fib(n)`: `fib(25)` ne fa 150 049, `fib(40)` più di 204 milioni. Attenzione a non confondere due cose diverse: il numero **totale** di chiamate e la **profondità** della pila. In ogni istante gli RDA presenti sono al più `n` (la catena di chiamate più lunga), quindi `fib(40)` non riempie la pila: il problema è il **tempo**, perché le stesse chiamate si ripetono. Si migliora ricordando i risultati già calcolati (si chiama *memoization*), ma per memorizzarli serve un array: ci torneremo nel Capitolo 14. Confrontiamo la versione ricorsiva con quella iterativa del Capitolo 11 misurando il tempo con `clock` (sezione 12.5):
+Il numero di chiamate è `2 * fib(n) - 1`, e cresce quanto `fib(n)`: `fib(25)` ne fa 150 049, `fib(40)` più di 204 milioni. Attenzione a non confondere due cose diverse: il numero **totale** di chiamate e la **profondità** dello stack. In ogni istante gli RDA presenti sono al più `n` (la catena di chiamate più lunga), quindi `fib(40)` non riempie lo stack: il problema è il **tempo**, perché le stesse chiamate si ripetono. Si migliora ricordando i risultati già calcolati (si chiama *memoization*), ma per memorizzarli serve un array: ci torneremo nel Capitolo 14. Confrontiamo la versione ricorsiva con quella iterativa del Capitolo 11 misurando il tempo con `clock` (sezione 12.5):
 
 ```c
 #include <stdio.h>
@@ -894,11 +894,11 @@ int is_odd(int n) {
 5: pari 0, dispari 1
 ```
 
-`is_even(3)` chiama `is_odd(2)`, che chiama `is_even(1)`, che chiama `is_odd(0)`: il caso base restituisce 0, e il valore risale la catena. Nella pila si alternano gli RDA delle due funzioni. Qui i **prototipi** sono indispensabili: comunque si ordinino le definizioni, una delle due funzioni chiama l'altra prima che il compilatore ne abbia visto la definizione. (Per sapere se un numero è pari basta `n % 2`: l'esempio serve solo a mostrare il meccanismo.)
+`is_even(3)` chiama `is_odd(2)`, che chiama `is_even(1)`, che chiama `is_odd(0)`: il caso base restituisce 0, e il valore risale la catena. Nello stack si alternano gli RDA delle due funzioni. Qui i **prototipi** sono indispensabili: comunque si ordinino le definizioni, una delle due funzioni chiama l'altra prima che il compilatore ne abbia visto la definizione. (Per sapere se un numero è pari basta `n % 2`: l'esempio serve solo a mostrare il meccanismo.)
 
 ### Quando la ricorsione non finisce
 
-Se il caso base manca, o il passo non si avvicina al caso base, le chiamate non finiscono mai e ogni chiamata aggiunge un RDA alla pila, che è limitata:
+Se il caso base manca, o il passo non si avvicina al caso base, le chiamate non finiscono mai e ogni chiamata aggiunge un RDA allo stack, che è limitato:
 
 ```c
 int count(int n) {
@@ -906,7 +906,7 @@ int count(int n) {
 }
 ```
 
-Quando la pila è piena il programma viene fermato dal sistema operativo (*stack overflow*). Con MinGW su Windows il programma termina senza stampare niente, con il codice di errore `0xC00000FD` (nel Prompt dei comandi `echo %errorlevel%` mostra -1073741571). Un errore più sottile: scrivere `if (n == 0)` come caso base del fattoriale. Con `factorial(-3)` il passo porta a -4, -5, … e non incontra mai lo 0: il caso base **non è raggiungibile** da tutti i valori in ingresso. Con `n <= 1` il problema non esiste.
+Quando lo stack è pieno il programma viene fermato dal sistema operativo (*stack overflow*). Con MinGW su Windows il programma termina senza stampare niente, con il codice di errore `0xC00000FD` (nel Prompt dei comandi `echo %errorlevel%` mostra -1073741571). Un errore più sottile: scrivere `if (n == 0)` come caso base del fattoriale. Con `factorial(-3)` il passo porta a -4, -5, … e non incontra mai lo 0: il caso base **non è raggiungibile** da tutti i valori in ingresso. Con `n <= 1` il problema non esiste.
 
 ### Ricorsione o iterazione?
 
@@ -937,7 +937,7 @@ Ogni ricorsione si può riscrivere con un ciclo, e viceversa. Si sceglie la rico
 > }
 > ```
 >
-> In una ricorsione in coda il RDA del chiamante non serve più, e un compilatore può **riusarlo** trasformando la ricorsione in un ciclo. Con `gcc -O2` il programma stampa `500000500000`. Con le opzioni normali del corso (nessuna ottimizzazione) e con `-O1` il programma termina con *stack overflow*: un milione di RDA non entrano nella pila.
+> In una ricorsione in coda il RDA del chiamante non serve più, e un compilatore può **riusarlo** trasformando la ricorsione in un ciclo. Con `gcc -O2` il programma stampa `500000500000`. Con le opzioni normali del corso (nessuna ottimizzazione) e con `-O1` il programma termina con *stack overflow*: un milione di RDA non entrano nello stack.
 >
 > Lo standard del C **non garantisce** questa ottimizzazione: non si può contare su di essa. Quando la profondità può essere grande, si preferisce il ciclo.
 
@@ -954,14 +954,14 @@ In un torneo a eliminazione diretta ogni turno dimezza le squadre; se il numero 
 
 1. Qual è il **caso base**? Quanti turni servono con 1 squadra? Scrivi la relazione tra `turns(n)` e `turns` del numero di squadre del turno successivo (attento alle squadre dispari: con 13 squadre ne passano 7).
 2. Scrivi la funzione ricorsiva, poi una versione con un ciclo. Quale ti sembra più chiara?
-3. Calcola a mano `turns(13)` e disegna la pila nel momento di massima profondità. Quanti RDA ci sono? Con il modello della sezione 13.3, quanti byte occupano gli RDA di `turns` in quel momento? E con 1000 squadre?
+3. Calcola a mano `turns(13)` e disegna lo stack nel momento di massima profondità. Quanti RDA ci sono? Con il modello della sezione 13.3, quanti byte occupano gli RDA di `turns` in quel momento? E con 1000 squadre?
 4. Che cosa succederebbe se il caso base fosse `teams == 0`? Con quali valori il programma non termina?
 
-## 13.5 Visibilità e tempo di vita delle variabili
+## 13.5 Scope e lifetime delle variabili
 
-Due domande diverse riguardano una variabile: **da dove** si può usare il suo nome (visibilità, ambito o *scope*) e **per quanto tempo** esiste in memoria (tempo di vita, durata o *life-time*).
+Due domande diverse riguardano una variabile: **da dove** si può usare il suo nome (lo **scope**: ambito o visibilità) e **per quanto tempo** esiste in memoria (il **lifetime**: tempo di vita o durata).
 
-### Ambito
+### Scope
 
 Un nome è visibile dal punto in cui è dichiarato fino alla fine del blocco `{ }` in cui compare. Ci sono tre livelli:
 
@@ -973,20 +973,20 @@ Un nome è visibile dal punto in cui è dichiarato fino alla fine del blocco `{ 
 
 Una variabile **locale** esiste solo nella sua funzione: la `x` del `main` e la `x` di un'altra funzione sono variabili diverse, anche se hanno lo stesso nome. Questo è il motivo per cui, usando le funzioni, i nomi si possono ripetere senza problemi.
 
-### Tempo di vita e dove vive la variabile
+### Lifetime e dove vive la variabile
 
 | Tipo di variabile | Dichiarata | Vive | In quale zona | Valore iniziale |
 |---|---|---|---|---|
-| **locale** (e parametro) | dentro una funzione | dalla chiamata al ritorno | pila (RDA, sezione 13.3) | **indefinito** (spazzatura) se non inizializzata |
-| **locale di blocco** | dentro un blocco `{ }` | dall'ingresso all'uscita dal blocco | pila (RDA della funzione) | **indefinito** se non inizializzata |
+| **locale** (e parametro) | dentro una funzione | dalla chiamata al ritorno | stack (RDA, sezione 13.3) | **indefinito** (spazzatura) se non inizializzata |
+| **locale di blocco** | dentro un blocco `{ }` | dall'ingresso all'uscita dal blocco | stack (RDA della funzione) | **indefinito** se non inizializzata |
 | **globale** | fuori da tutte le funzioni | per tutta l'esecuzione | dati statici | **0** |
 | **`static` locale** | dentro una funzione, con `static` | per tutta l'esecuzione | dati statici | **0** (o il valore dato, assegnato una sola volta) |
 
 Una locale **nasce** a ogni chiamata e **muore** al ritorno: ogni chiamata la ricrea da capo e il valore precedente è perso. Per questo le locali si dicono anche variabili **automatiche**: nascono e muoiono da sole, con la chiamata. Una globale o una `static` (variabile **statica**) nasce all'inizio del programma e **dura fino alla fine**, e ricorda il suo valore da una chiamata all'altra.
 
-### `static` locale: visibilità limitata, vita lunga
+### `static` locale: scope limitato, vita lunga
 
-`static` davanti a una variabile locale cambia **il tempo di vita**, non l'ambito: la variabile resta visibile solo nella funzione, ma non sparisce al ritorno.
+`static` davanti a una variabile locale cambia **il lifetime**, non l'ambito: la variabile resta visibile solo nella funzione, ma non sparisce al ritorno.
 
 ```c
 #include <stdio.h>
@@ -1068,11 +1068,11 @@ Perché le variabili globali si evitano di norma:
 * **riuso difficile:** una funzione che usa una globale non si può copiare in un altro programma senza portarsi dietro la variabile;
 * **ricorsione e prove:** il valore dipende da chiamate precedenti, e non si può provare la funzione da sola.
 
-Le regole sono: dati **in ingresso** come parametri, risultato **in uscita** con `return` (o con i puntatori, sezione 13.7). Le costanti si dichiarano con `#define`, non con variabili globali.
+Le regole sono: dati **in ingresso** come parametri, risultato **in uscita** con `return` (o con i pointer, sezione 13.7). Le costanti si dichiarano con `#define`, non con variabili globali.
 
-### Mascheramento (*shadowing*)
+### Shadowing (mascheramento)
 
-Se in un blocco interno si dichiara una variabile con lo stesso nome di una esterna, la nuova **maschera** (in inglese *shadows*, «fa ombra a») l'altra: finché si resta nel blocco, il nome indica la variabile interna, e quella esterna non è raggiungibile. Il fenomeno si chiama **mascheramento** o *shadowing*. Una variabile locale **può** avere lo stesso nome di una globale: il compilatore lo accetta, e la locale maschera la globale.
+Se in un blocco interno si dichiara una variabile con lo stesso nome di una esterna, la nuova **maschera** (in inglese *shadows*, «fa ombra a») l'altra: finché si resta nel blocco, il nome indica la variabile interna, e quella esterna non è raggiungibile. Il fenomeno si chiama **shadowing** (mascheramento). Una variabile locale **può** avere lo stesso nome di una globale: il compilatore lo accetta, e la locale maschera la globale.
 
 ```c
 #include <stdio.h>
@@ -1103,11 +1103,11 @@ warning: declaration of 'n' shadows a global declaration [-Wshadow]
 warning: declaration of 'n' shadows a previous local [-Wshadow]
 ```
 
-Il mascheramento è quasi sempre un **errore di distrazione**: si crede di modificare la variabile esterna e si modifica la copia interna. È anche uno dei motivi per cui si evitano le variabili globali: una locale con lo stesso nome le nasconde senza che ce ne si accorga. Per evitarlo: nomi diversi per variabili diverse e `-Wshadow` tra le opzioni quando si cercano errori.
+Lo shadowing è quasi sempre un **errore di distrazione**: si crede di modificare la variabile esterna e si modifica la copia interna. È anche uno dei motivi per cui si evitano le variabili globali: una locale con lo stesso nome le nasconde senza che ce ne si accorga. Per evitarlo: nomi diversi per variabili diverse e `-Wshadow` tra le opzioni quando si cercano errori.
 
-### Valore, visibilità e tempo di vita: un esempio completo
+### Valore, scope e lifetime: un esempio completo
 
-Un esercizio tipico chiede, per ogni variabile di un programma, il **valore**, la **visibilità** e il **tempo di vita**. Proviamo con questo:
+Un esercizio tipico chiede, per ogni variabile di un programma, il **valore**, lo **scope** e il **lifetime**. Proviamo con questo:
 
 ```c
 #include <stdio.h>
@@ -1145,7 +1145,7 @@ int count(int step) {
 
 La prima chiamata `count(5)` porta `laps` a 1 e restituisce 10 + 1 = 11; la seconda, `count(2)` nel blocco, porta `laps` a 2 e restituisce 4 + 2 = 6. Quindi `b` vale 11 + 6 = 17 e `total` 100 − 17 = 83.
 
-| Variabile | Valore | Visibilità | Tempo di vita |
+| Variabile | Valore | Scope | Lifetime |
 |---|---|---|---|
 | `total` (globale) | 100, poi 83 | tutto il file dopo la dichiarazione, `main` e `count` compresi | tutta l'esecuzione |
 | `a` (di `main`) | 5 | `main`, ma **non** nel blocco interno, dove è mascherata | dall'inizio alla fine di `main` |
@@ -1157,16 +1157,16 @@ La prima chiamata `count(5)` porta `laps` a 1 e restituisce 10 + 1 = 11; la seco
 
 Con `-Wshadow` il compilatore segnala la seconda `a`: `declaration of 'a' shadows a previous local`.
 
-La figura mostra dove vivono le variabili in due momenti dell'esecuzione. `total` e `laps` stanno nel segmento **dati statici**, fuori dalla pila, e ci restano per tutto il programma; `step` e `twice` stanno nell'RDA di `count` e spariscono a ogni ritorno; le due `a` sono due caselle diverse nell'RDA di `main`, e quella del blocco scompare alla fine del blocco.
+La figura mostra dove vivono le variabili in due momenti dell'esecuzione. `total` e `laps` stanno nel segment **dati statici**, fuori dallo stack, e ci restano per tutto il programma; `step` e `twice` stanno nell'RDA di `count` e spariscono a ogni ritorno; le due `a` sono due caselle diverse nell'RDA di `main`, e quella del blocco scompare alla fine del blocco.
 
-![Dati statici e pila durante la seconda chiamata count(2) e alla fine di main](../immagini/cap13_pila_visibilita.png)
+![Dati statici e stack durante la seconda chiamata count(2) e alla fine di main](../immagini/cap13_pila_visibilita.png)
 
 ### Errori frequenti
 
 * **Locale non inizializzata:** contiene spazzatura (`int sum;` senza `= 0`); `-Wall` avvisa con `maybe-uninitialized`.
 * **Variabile fuori ambito:** usare in `main` una variabile dichiarata in un'altra funzione dà `error: 'x' undeclared`.
 * **`static` dimenticato:** un contatore che «non conta» perché si azzera a ogni chiamata.
-* **Mascheramento involontario:** ridichiarare un parametro o una variabile nel blocco interno.
+* **Shadowing involontario:** ridichiarare un parametro o una variabile nel blocco interno.
 * **Globali modificate da più funzioni:** dipendenze che si scoprono solo a programma finito.
 
 ### Esercizio 13.4 — I posti del parcheggio
@@ -1201,29 +1201,29 @@ int main(void) {
 3. Riscrivilo **senza** globale: le funzioni ricevono i posti liberi come parametro e restituiscono il nuovo valore. Che cosa si guadagna? Quali altri problemi di una funzione `enter` scritta così vanno considerati (posti negativi, più di 20)?
 4. Dove vivono `seats` (globale) e il `seats` di `leave`, e quando nascono e muoiono?
 
-## 13.6 I puntatori di base
+## 13.6 I pointer di base
 
 Ogni variabile occupa una zona della memoria, e ogni zona ha un **indirizzo**, cioè un numero che la identifica, come il numero civico di una casa. L'indirizzo di una variabile si ottiene con l'operatore `&`: lo abbiamo già usato in `scanf("%d", &n)` senza dire che cosa fosse. Ora lo diciamo.
 
-Un **puntatore** è una variabile che contiene, come valore, **l'indirizzo di un'altra variabile**. Si dice che «punta» a quella variabile.
+Un **pointer** è una variabile che contiene, come valore, **l'indirizzo di un'altra variabile**. Si dice che «punta» a quella variabile.
 
 ![Mappa di memoria: n occupa 4 byte all'indirizzo 0x7FE0, p occupa 8 byte e contiene 0x7FE0](../immagini/cap13_mappa_puntatore.png)
 
 Nella mappa (un quadretto = 1 byte, come nella sezione 13.3) `n` occupa 4 byte a partire dall'indirizzo `0x7FE0`; `p` ne occupa 8 e il suo **valore** è proprio `0x7FE0`, l'indirizzo di `n`. L'etichetta viola su `n` indica la variabile a cui punta `p`. Gli indirizzi sono d'esempio: quelli veri cambiano da un computer all'altro.
 
-### Dichiarare e usare un puntatore
+### Dichiarare e usare un pointer
 
 ```c
 int n = 42;
 int *p = &n;
 ```
 
-La seconda riga si legge: «`p` è un puntatore a `int`, e contiene l'indirizzo di `n`». L'asterisco nella dichiarazione fa parte del **tipo**: `int *` è il tipo «puntatore a intero». Con i puntatori si usano due operatori:
+La seconda riga si legge: «`p` è un pointer a `int`, e contiene l'indirizzo di `n`». L'asterisco nella dichiarazione fa parte del **tipo**: `int *` è il tipo «pointer a intero». Con i pointer si usano due operatori:
 
 | Operatore | Nome | Che cosa dà | Esempio |
 |---|---|---|---|
 | `&` | indirizzo di | l'indirizzo di una variabile | `&n` |
-| `*` | contenuto di (*dereferenziazione*) | la variabile **a cui punta** il puntatore | `*p` |
+| `*` | contenuto di (*dereferenziazione*) | la variabile **a cui punta** il pointer | `*p` |
 
 ```c
 #include <stdio.h>
@@ -1252,12 +1252,12 @@ p vale 000000000061fe44
 dopo *p = 100, n vale 100
 ```
 
-`p` e `&n` hanno lo stesso valore. `*p` è **la variabile `n` stessa**, vista attraverso il puntatore: leggere `*p` dà 42, e scrivere `*p = 100` cambia `n`. Per stampare un indirizzo si usa `%p`, con il cast `(void *)`.
+`p` e `&n` hanno lo stesso valore. `*p` è **la variabile `n` stessa**, vista attraverso il pointer: leggere `*p` dà 42, e scrivere `*p = 100` cambia `n`. Per stampare un indirizzo si usa `%p`, con il cast `(void *)`.
 
 ### Ancora quattro fatti
 
 * **Il tipo conta.** Un `int *` punta a un `int`, un `double *` a un `double`. Il tipo dice al compilatore quanti byte leggere e come interpretarli.
-* **Tutti i puntatori hanno la stessa dimensione.** Un puntatore contiene un indirizzo, e un indirizzo ha sempre la stessa dimensione, qualunque sia il tipo puntato: **8 byte** su un computer a 64 bit, **4 byte** su uno a 32 bit. Con `sizeof` (sezione 8.1):
+* **Tutti i pointer hanno la stessa dimensione.** Un pointer contiene un indirizzo, e un indirizzo ha sempre la stessa dimensione, qualunque sia il tipo puntato: **8 byte** su un computer a 64 bit, **4 byte** su uno a 32 bit. Con `sizeof` (sezione 8.1):
 
   ```c
   #include <stdio.h>
@@ -1277,8 +1277,8 @@ dopo *p = 100, n vale 100
   ```
 
   Il `char` occupa 1 byte, ma il suo indirizzo ne occupa 8, come quello di un `double`.
-* **Anche un puntatore ha un indirizzo.** `p` è una variabile come le altre, quindi sta in memoria e `&p` è il suo indirizzo (di tipo `int **`, «puntatore a puntatore a `int`»; lo useremo nel Capitolo 18). Riassumendo, con `int *p = &n;`: `p` è l'indirizzo di `n`, `*p` è `n`, `&p` è l'indirizzo di `p`.
-* **`NULL`.** È l'indirizzo «nessun indirizzo» (lo abbiamo incontrato nella sezione 12.2). Un puntatore che non punta ancora a niente si inizializza a `NULL`: è più sicuro di lasciarlo con un valore a caso.
+* **Anche un pointer ha un indirizzo.** `p` è una variabile come le altre, quindi sta in memoria e `&p` è il suo indirizzo (di tipo `int **`, «pointer a pointer a `int`»; lo useremo nel Capitolo 18). Riassumendo, con `int *p = &n;`: `p` è l'indirizzo di `n`, `*p` è `n`, `&p` è l'indirizzo di `p`.
+* **`NULL`.** È l'indirizzo «nessun indirizzo» (lo abbiamo incontrato nella sezione 12.2). Un pointer che non punta ancora a niente si inizializza a `NULL`: è più sicuro di lasciarlo con un valore a caso.
 
 ### Che cosa fa davvero `scanf`
 
@@ -1297,13 +1297,13 @@ warning: 'n' is used uninitialized in this function [-Wuninitialized]
 
 ### Errori frequenti
 
-* **Assegnare un valore a un puntatore:** `p = n;` invece di `p = &n;`.
+* **Assegnare un valore a un pointer:** `p = n;` invece di `p = &n;`.
 
   ```text
   warning: assignment to 'int *' from 'int' makes pointer from integer without a cast [-Wint-conversion]
   ```
 
-* **Puntatore non inizializzato:** `int *p; *p = 5;` scrive in un indirizzo casuale.
+* **Pointer non inizializzato:** `int *p; *p = 5;` scrive in un indirizzo casuale.
 * **Dereferenziare `NULL`:** `int *p = NULL; *p = 5;` compila, e a runtime il programma viene fermato dal sistema operativo (con MinGW, codice di errore `0xC0000005`, *violazione di accesso*).
 * **Confondere `p` e `*p`:** `p` è l'indirizzo, `*p` è il valore puntato.
 * **Due significati di `*`:** nella dichiarazione (`int *p`) fa parte del tipo; nelle espressioni (`*p`) è la dereferenziazione; tra due operandi (`a * b`) è la moltiplicazione.
@@ -1328,8 +1328,8 @@ int main(void) {
 }
 ```
 
-1. Disegna le due variabili e i due puntatori con le frecce **dopo ogni istruzione**. Che cosa stampa il programma?
-2. Che cosa cambia tra `q = p;` e `*q = *p;`? Quale delle due istruzioni modifica una variabile intera e quale un puntatore?
+1. Disegna le due variabili e i due pointer con le frecce **dopo ogni istruzione**. Che cosa stampa il programma?
+2. Che cosa cambia tra `q = p;` e `*q = *p;`? Quale delle due istruzioni modifica una variabile intera e quale un pointer?
 3. Come si legge `*q = *q * 2;`? Quale operatore `*` è la moltiplicazione e quale la dereferenziazione?
 4. Che cosa succederebbe se prima di `*p += 8;` si fosse scritto `p = NULL;`? Con quale tipo di errore termina il programma?
 
@@ -1347,17 +1347,17 @@ void swap(int *a, int *b) {
 }
 ```
 
-Il `main` la chiama con gli **indirizzi**: `swap(&x, &y);`. Il passaggio resta **per valore**: la funzione riceve una **copia dell'indirizzo**, e `a` e `b` sono due variabili locali nell'RDA di `swap`. Ma una copia di un indirizzo punta allo **stesso posto**: scrivere in `*a` cambia la `x` del `main`. Nella pila (sezione 13.3), gli RDA di `main` e di `swap` restano separati, e i puntatori di `swap` puntano dentro l'RDA di `main`. Con il modello della sezione 13.3 l'RDA di `swap` misura 2 · 8 (i due puntatori) + 4 (`t`) + 8 (indirizzo di ritorno) = 28 byte: è una procedura, quindi non c'è valore di ritorno.
+Il `main` la chiama con gli **indirizzi**: `swap(&x, &y);`. Il passaggio resta **per valore**: la funzione riceve una **copia dell'indirizzo**, e `a` e `b` sono due variabili locali nell'RDA di `swap`. Ma una copia di un indirizzo punta allo **stesso posto**: scrivere in `*a` cambia la `x` del `main`. Nello stack (sezione 13.3), gli RDA di `main` e di `swap` restano separati, e i pointer di `swap` puntano dentro l'RDA di `main`. Con il modello della sezione 13.3 l'RDA di `swap` misura 2 · 8 (i due pointer) + 4 (`t`) + 8 (indirizzo di ritorno) = 28 byte: è una procedura, quindi non c'è valore di ritorno.
 
-Confrontiamo la pila con quella di `swap(3, 5)` della sezione 13.2. Gli indirizzi sono d'esempio, abbreviati: `x` sta a `0xA0`, `y` a `0xA4` (nella figura sono scritti in piccolo sotto le due caselle). La chiamata passa quindi `swap(0xA0, 0xA4)`: `a` e `b` contengono quegli indirizzi e non cambiano mai, mentre `*a` e `*b` sono le caselle `x` e `y` del `main`, che alla fine risultano scambiate.
+Confrontiamo lo stack con quella di `swap(3, 5)` della sezione 13.2. Gli indirizzi sono d'esempio, abbreviati: `x` sta a `0xA0`, `y` a `0xA4` (nella figura sono scritti in piccolo sotto le due caselle). La chiamata passa quindi `swap(0xA0, 0xA4)`: `a` e `b` contengono quegli indirizzi e non cambiano mai, mentre `*a` e `*b` sono le caselle `x` e `y` del `main`, che alla fine risultano scambiate.
 
-![La pila durante swap(0xA0, 0xA4): a e b contengono gli indirizzi di x e y, che vengono scambiate e restano tali dopo il ritorno](../immagini/cap13_pila_scambia_indirizzo.png)
+![Lo stack durante swap(0xA0, 0xA4): a e b contengono gli indirizzi di x e y, che vengono scambiate e restano tali dopo il ritorno](../immagini/cap13_pila_scambia_indirizzo.png)
 
-In C il passaggio dei parametri è **sempre per valore**: passando un indirizzo si passa per valore una copia dell'indirizzo. Questa tecnica, che permette alla funzione di accedere direttamente alla variabile del chiamante, si chiama **passaggio per indirizzo**; molti testi la chiamano anche passaggio **per riferimento**. Attenzione: in altri linguaggi, come il C++, esiste un vero passaggio per riferimento, in cui il parametro è un secondo nome (*alias*) della variabile, senza `&` e `*`. In C non c'è: lo si ottiene con i puntatori.
+In C il passaggio dei parametri è **sempre per valore**: passando un indirizzo si passa per valore una copia dell'indirizzo. Questa tecnica, che permette alla funzione di accedere direttamente alla variabile del chiamante, si chiama **passaggio per indirizzo**; molti testi la chiamano anche passaggio **per riferimento**. Attenzione: in altri linguaggi, come il C++, esiste un vero passaggio per riferimento, in cui il parametro è un secondo nome (*alias*) della variabile, senza `&` e `*`. In C non c'è: lo si ottiene con i pointer.
 
 ### Più risultati con una sola funzione
 
-Con questa tecnica una funzione può restituire **più risultati**: i puntatori sono parametri **di uscita**. Il quoziente e il resto di una divisione, che con il solo `return` non si potevano restituire, sono un esempio. Un altro è il forno a microonde del Problema P9.05: da un numero di secondi si ricavano ore, minuti e secondi.
+Con questa tecnica una funzione può restituire **più risultati**: i pointer sono parametri **di uscita**. Il quoziente e il resto di una divisione, che con il solo `return` non si potevano restituire, sono un esempio. Un altro è il forno a microonde del Problema P9.05: da un numero di secondi si ricavano ore, minuti e secondi.
 
 ```c
 #include <stdio.h>
@@ -1406,7 +1406,7 @@ x = 5, y = 3
 3725 s = 1 h 2 min 5 s
 ```
 
-Nelle funzioni `divide` e `seconds_to_hms` i parametri **in ingresso** (`dividend`, `divisor`, `seconds`) si passano per valore, quelli **in uscita** (`quotient`, `remainder`, …) per indirizzo. Nella chiamata le variabili che ricevono il risultato non occorre inizializzarle: la funzione le scrive. Le tre funzioni sono **procedure** (`void`): non restituiscono niente con `return`, ma consegnano i risultati attraverso i puntatori.
+Nelle funzioni `divide` e `seconds_to_hms` i parametri **in ingresso** (`dividend`, `divisor`, `seconds`) si passano per valore, quelli **in uscita** (`quotient`, `remainder`, …) per indirizzo. Nella chiamata le variabili che ricevono il risultato non occorre inizializzarle: la funzione le scrive. Le tre funzioni sono **procedure** (`void`): non restituiscono niente con `return`, ma consegnano i risultati attraverso i pointer.
 
 ### Una funzione di lettura
 
@@ -1442,14 +1442,14 @@ OUTPUT
 Inserisci un numero positivo: Inserisci un numero positivo: Inserisci un numero positivo: Hai inserito 17
 ```
 
-Dentro la funzione, `n` è già un indirizzo, e a `scanf` si passa **`n`**, non `&n`: sarebbe l'indirizzo del puntatore.
+Dentro la funzione, `n` è già un indirizzo, e a `scanf` si passa **`n`**, non `&n`: sarebbe l'indirizzo del pointer.
 
-### `return` o puntatori?
+### `return` o pointer?
 
 | Situazione | Che cosa si usa |
 |---|---|
 | un solo risultato | `return` |
-| più risultati | un puntatore per ogni risultato oltre al primo (o per tutti) |
+| più risultati | un pointer per ogni risultato oltre al primo (o per tutti) |
 | modificare una variabile del chiamante | il suo indirizzo |
 | una funzione di lettura come `scanf` | l'indirizzo della variabile da riempire |
 
@@ -1463,8 +1463,8 @@ Mettiamo insieme tutti i modi visti nel capitolo:
 |---|---|---|---|
 | **parametri per valore** | dal chiamante al chiamato | sicuro: il chiamato lavora su una copia e non può alterare le variabili del chiamante | non porta risultati indietro; la copia di dati grandi costa memoria e tempo |
 | **valore di ritorno** (`return`) | dal chiamato al chiamante | semplice e leggibile; la chiamata si usa in un'espressione | un solo valore |
-| **parametri per indirizzo** (puntatori) | nei due versi | più risultati; il chiamato modifica le variabili del chiamante | più rischi: effetti collaterali ed errori con `&` e `*` |
-| **variabili globali** | nei due versi, senza dirlo | comode: nessun parametro | dipendenze nascoste, mascheramento, poco riuso e prove difficili (sezione 13.5): si evitano |
+| **parametri per indirizzo** (pointer) | nei due versi | più risultati; il chiamato modifica le variabili del chiamante | più rischi: effetti collaterali ed errori con `&` e `*` |
+| **variabili globali** | nei due versi, senza dirlo | comode: nessun parametro | dipendenze nascoste, shadowing, poco riuso e prove difficili (sezione 13.5): si evitano |
 
 I primi tre compaiono nel **prototipo**: leggendo l'intestazione si sa che cosa entra e che cosa esce. Le globali no, ed è il loro difetto principale.
 
@@ -1486,7 +1486,7 @@ warning: assignment to 'int *' from 'int' makes pointer from integer without a c
 warning: parameter 'q' set but not used [-Wunused-but-set-parameter]
 ```
 
-Si assegna a **`q`**, la copia locale del puntatore, e non alla variabile del chiamante: il `main` si ritrova con i valori di prima.
+Si assegna a **`q`**, la copia locale del pointer, e non alla variabile del chiamante: il `main` si ritrova con i valori di prima.
 
 **3. Restituire l'indirizzo di una variabile locale.**
 
@@ -1501,9 +1501,9 @@ int *address(void) {
 warning: function returns address of local variable [-Wreturn-local-addr]
 ```
 
-Al ritorno l'RDA di `address` sparisce (sezione 13.3), quindi `x` non esiste più: il puntatore indica una zona della pila che sarà riutilizzata. Usarlo ha un comportamento imprevedibile (con MinGW, il programma di prova viene fermato con una violazione di accesso). **Mai** restituire l'indirizzo di una variabile locale.
+Al ritorno l'RDA di `address` sparisce (sezione 13.3), quindi `x` non esiste più: il pointer indica una zona dello stack che sarà riutilizzata. Usarlo ha un comportamento imprevedibile (con MinGW, il programma di prova viene fermato con una violazione di accesso). **Mai** restituire l'indirizzo di una variabile locale.
 
-La figura mostra la pila con `p = address();` nel `main`: durante la chiamata il valore restituito è `&x`; dopo il ritorno `p` contiene ancora quell'indirizzo, ma l'RDA di `address` è stato deallocato (barrato) e `x` non esiste più.
+La figura mostra lo stack con `p = address();` nel `main`: durante la chiamata il valore restituito è `&x`; dopo il ritorno `p` contiene ancora quell'indirizzo, ma l'RDA di `address` è stato deallocato (barrato) e `x` non esiste più.
 
 ![p = address(): dopo il ritorno p contiene l'indirizzo di x, che è stata deallocata insieme all'RDA](../immagini/cap13_pila_indirizzo_locale.png)
 
@@ -1514,9 +1514,9 @@ La figura mostra la pila con `p = address();` nel `main`: durante la chiamata il
 Un cronometro misura il tempo di una gara in **centesimi di secondo** (un intero). Il tabellone deve mostrarlo come `minuti:secondi.centesimi`. Serve anche tenere il **record**, cioè il tempo migliore tra le gare.
 
 1. Scrivi una funzione che, dati i centesimi, restituisce **tre** risultati (minuti, secondi, centesimi). Quali parametri sono in ingresso e quali in uscita? Quali valori si provano (0, 59 centesimi, 6000, 123456)?
-2. Scrivi `update_record(elapsed, &record)`: se il tempo è migliore (minore) del record, lo sostituisce; la funzione **restituisce** 1 se c'è un nuovo record e 0 altrimenti. Perché qui servono sia `return` sia un puntatore?
+2. Scrivi `update_record(elapsed, &record)`: se il tempo è migliore (minore) del record, lo sostituisce; la funzione **restituisce** 1 se c'è un nuovo record e 0 altrimenti. Perché qui servono sia `return` sia un pointer?
 3. Nel `main` leggi i tempi di cinque gare e stampa, per ciascuna, il tempo formattato e `NUOVO RECORD` quando serve. Come inizializzi il record prima della prima gara?
-4. Disegna la pila durante la chiamata di `update_record`: dove si trova `record` e che cosa contiene il parametro `elapsed`? Con il modello della sezione 13.3, quanti byte misura il suo RDA?
+4. Disegna lo stack durante la chiamata di `update_record`: dove si trova `record` e che cosa contiene il parametro `elapsed`? Con il modello della sezione 13.3, quanti byte misura il suo RDA?
 
 ## 13.8 Programmazione modulare
 
@@ -1524,7 +1524,7 @@ La calcolatrice ora ha molte funzioni: `sum`, `factorial`, `gcd`, `circle_area`,
 
 | File | Che cosa contiene | Chi lo legge |
 |---|---|---|
-| **`calc.h`** (*header*, file di intestazione) | i **prototipi** delle funzioni e le costanti: l'**interfaccia**, cioè *che cosa* il modulo offre | chi usa il modulo |
+| **`calc.h`** (*header file*, file di intestazione) | i **prototipi** delle funzioni e le costanti: l'**interfaccia**, cioè *che cosa* il modulo offre | chi usa il modulo |
 | **`calc.c`** (implementazione) | le **definizioni** delle funzioni: *come* il modulo lo fa | chi scrive il modulo |
 | **`main.c`** | il programma, che include `calc.h` e chiama le funzioni | |
 
@@ -1716,12 +1716,12 @@ Un programma di disegno tecnico (CAD) ha bisogno di calcoli geometrici. Costruis
 
 1. Che differenza c'è tra funzione e procedura? Perché conviene usare i sottoprogrammi, e perché non rendono il programma più veloce? Che differenza c'è tra parametri formali e attuali? Che cosa significa che gli argomenti si passano «per valore»?
 2. Che cosa devono contenere la definizione (intestazione e corpo) e il prototipo di una funzione? Perché si scrive il prototipo prima del `main`? Che cosa succede se prototipo e definizione non coincidono? Che differenza c'è tra una direttiva, un'istruzione e una funzione?
-3. In quali segmenti è divisa la memoria di un programma? Che cosa succede quando una funzione viene chiamata e quando termina? Elenca che cosa contiene un record di attivazione e calcola la dimensione dell'RDA di `int f(int a, double b)` con una variabile locale `char c`. Perché la dimensione si conosce già in compilazione?
+3. In quali segment è divisa la memoria di un programma? Che cosa succede quando una funzione viene chiamata e quando termina? Elenca che cosa contiene un record di attivazione e calcola la dimensione dell'RDA di `int f(int a, double b)` con una variabile locale `char c`. Perché la dimensione si conosce già in compilazione?
 4. Perché `swap(a, b)` non scambia le variabili del chiamante, mentre `swap(&a, &b)` sì?
 5. Che cosa sono il caso base e il passo ricorsivo? Che cosa sono l'espansione e la sostituzione? Che differenza c'è tra stampare prima o dopo la chiamata ricorsiva? Che cos'è la ricorsione mutua e perché richiede i prototipi? Che cosa succede se il caso base manca o non è raggiungibile?
-6. Perché `fib_rec(40)` impiega molto più tempo della versione iterativa, pur senza riempire la pila? Quante mosse servono nella Torre di Hanoi con `n` dischi? In quali casi conviene la ricorsione?
-7. Che differenza c'è tra ambito (*scope*) e tempo di vita (*life-time*) di una variabile? Perché le variabili locali si dicono automatiche? Come si comporta una variabile `static` in una funzione?
-8. Che cos'è il mascheramento (*shadowing*) e perché è pericoloso? Quali sono i modi in cui chiamante e chiamato comunicano, con i loro pro e contro? Perché si evitano le variabili globali?
+6. Perché `fib_rec(40)` impiega molto più tempo della versione iterativa, pur senza riempire lo stack? Quante mosse servono nella Torre di Hanoi con `n` dischi? In quali casi conviene la ricorsione?
+7. Che differenza c'è tra scope e lifetime di una variabile? Perché le variabili locali si dicono automatiche? Come si comporta una variabile `static` in una funzione?
+8. Che cos'è lo shadowing e perché è pericoloso? Quali sono i modi in cui chiamante e chiamato comunicano, con i loro pro e contro? Perché si evitano le variabili globali?
 9. Che cosa contiene una variabile di tipo `int *`? Quanti byte occupa, e quanti un `char *`? Che differenza c'è tra `p`, `*p` e `&p`?
 10. Perché a `scanf` si passa `&n`? Che cosa succede se si dimentica la `&`?
 11. Perché in C il passaggio è sempre per valore, anche quando si passa un indirizzo? Perché non si deve mai restituire l'indirizzo di una variabile locale?
@@ -1731,6 +1731,6 @@ Un programma di disegno tecnico (CAD) ha bisogno di calcoli geometrici. Costruis
 ## Riferimenti
 
 * Funzioni in C: [cplusplus.com/doc/tutorial/functions](https://cplusplus.com/doc/tutorial/functions/)
-* Puntatori: [cplusplus.com/doc/tutorial/pointers](https://cplusplus.com/doc/tutorial/pointers/)
+* Pointer: [cplusplus.com/doc/tutorial/pointers](https://cplusplus.com/doc/tutorial/pointers/)
 * Opzioni del collegamento di `gcc` (`-l`, `-L`): [gcc.gnu.org/onlinedocs/gcc/Link-Options.html](https://gcc.gnu.org/onlinedocs/gcc/Link-Options.html)
 * Guardie di inclusione e preprocessore: [gcc.gnu.org/onlinedocs/cpp](https://gcc.gnu.org/onlinedocs/cpp/)

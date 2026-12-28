@@ -99,7 +99,7 @@ Nella figura la RAM è disegnata come una **mappa di memoria**: ogni quadretto �
 
 Ogni elemento occupa quattro quadretti, quindi una riga contiene quattro `int` e i 24 elementi riempiono esattamente sei righe: 96 byte, da `0x1000` a `0x105F`. L'array è un blocco unico, senza buchi: dopo l'ultimo byte di una riga si prosegue con il primo byte della riga successiva. Ma non è solo: subito prima e subito dopo ci sono altri dati del programma, come la variabile `hour`. Lo ricorderemo nella sezione 14.5, quando vedremo che cosa succede usando un indice fuori dai limiti.
 
-È per questo che l'accesso a un elemento è immediato, qualunque sia l'indice: il programma non deve «scorrere» le caselle precedenti, ma calcola subito l'indirizzo con una moltiplicazione e una somma. Ed è per questo che l'indice parte da 0: `vehicles[0]` sta proprio all'indirizzo di partenza, a distanza 0. Gli indirizzi sono gli stessi che abbiamo visto con i puntatori (sezione 13.6): `&vehicles[i]` è l'indirizzo dell'elemento `i`, e si usa con `scanf`:
+È per questo che l'accesso a un elemento è immediato, qualunque sia l'indice: il programma non deve «scorrere» le caselle precedenti, ma calcola subito l'indirizzo con una moltiplicazione e una somma. Ed è per questo che l'indice parte da 0: `vehicles[0]` sta proprio all'indirizzo di partenza, a distanza 0. Gli indirizzi sono gli stessi che abbiamo visto con i pointer (sezione 13.6): `&vehicles[i]` è l'indirizzo dell'elemento `i`, e si usa con `scanf`:
 
 ```c
 scanf("%d", &vehicles[i]);
@@ -180,7 +180,7 @@ Per noi è un errore come un altro: il comando di compilazione del corso non dev
 
 ### Array non inizializzati
 
-Un array **locale** non inizializzato contiene valori casuali, esattamente come una variabile locale (sezione 13.5): sono i byte rimasti nella pila da chiamate precedenti. Un array **globale** o `static`, invece, sta nel segmento dati e parte con tutti gli elementi a zero. Se un algoritmo ha bisogno di partire da zero (per esempio per contare), l'array si inizializza in modo esplicito con `= {0}`, senza contare sulla posizione in memoria.
+Un array **locale** non inizializzato contiene valori casuali, esattamente come una variabile locale (sezione 13.5): sono i byte rimasti nello stack da chiamate precedenti. Un array **globale** o `static`, invece, sta nel segment dati e parte con tutti gli elementi a zero. Se un algoritmo ha bisogno di partire da zero (per esempio per contare), l'array si inizializza in modo esplicito con `= {0}`, senza contare sulla posizione in memoria.
 
 ### Quanti elementi? `sizeof`
 
@@ -590,7 +590,7 @@ Un piccolo negozio online registra il numero di ordini ricevuti in ognuno dei 30
 
 ### Il C non controlla gli indici
 
-Che cosa succede se si scrive `vehicles[24]` in un array di 24 elementi? In molti linguaggi il programma si ferma con un messaggio di errore. In C, invece, **nessuno controlla**: il programma calcola l'indirizzo `start + 4 · 24` e legge o scrive lì, come se l'elemento esistesse. Ma quell'indirizzo è **fuori** dall'array, e appartiene a qualcos'altro: un'altra variabile, i dati della pila, una zona proibita. Il comportamento è **indefinito**:
+Che cosa succede se si scrive `vehicles[24]` in un array di 24 elementi? In molti linguaggi il programma si ferma con un messaggio di errore. In C, invece, **nessuno controlla**: il programma calcola l'indirizzo `start + 4 · 24` e legge o scrive lì, come se l'elemento esistesse. Ma quell'indirizzo è **fuori** dall'array, e appartiene a qualcos'altro: un'altra variabile, i dati dello stack, una zona proibita. Il comportamento è **indefinito**:
 
 * a volte il programma stampa un valore senza senso e prosegue;
 * a volte modifica un'altra variabile, e l'errore si manifesta molto più avanti, in un punto che non c'entra niente;
@@ -746,7 +746,7 @@ Il parametro `n` rende le funzioni **generali**: `print_array(vehicles, 8)` stam
 
 ### L'array passa per indirizzo
 
-Nel Capitolo 13 abbiamo visto che in C gli argomenti passano **per valore**: la funzione riceve una copia, e modificarla non cambia l'originale. Con gli array succede qualcosa di diverso. Quando si scrive `total(vehicles, HOURS)`, il nome dell'array, usato da solo, vale l'**indirizzo del suo primo elemento**, `&vehicles[0]`: la funzione riceve quell'indirizzo (per valore, come sempre), non una copia dei 24 elementi. Il parametro `int v[]` è in realtà un puntatore, e `v[i]` raggiunge l'elemento `i` **dell'array del chiamante**.
+Nel Capitolo 13 abbiamo visto che in C gli argomenti passano **per valore**: la funzione riceve una copia, e modificarla non cambia l'originale. Con gli array succede qualcosa di diverso. Quando si scrive `total(vehicles, HOURS)`, il nome dell'array, usato da solo, vale l'**indirizzo del suo primo elemento**, `&vehicles[0]`: la funzione riceve quell'indirizzo (per valore, come sempre), non una copia dei 24 elementi. Il parametro `int v[]` è in realtà un pointer, e `v[i]` raggiunge l'elemento `i` **dell'array del chiamante**.
 
 Le conseguenze sono due.
 
@@ -865,7 +865,7 @@ void difference(int today[], int yesterday[], int diff[], int n) {
 }
 ```
 
-Nel `main`: `int diff[HOURS];` e poi `difference(today, yesterday, diff, HOURS);`. I primi due array sono dati **in ingresso**, il terzo è **in uscita**, esattamente come i parametri puntatore della sezione 13.7. Il nome del parametro lo dice; con `const` sui primi due lo direbbe anche il prototipo.
+Nel `main`: `int diff[HOURS];` e poi `difference(today, yesterday, diff, HOURS);`. I primi due array sono dati **in ingresso**, il terzo è **in uscita**, esattamente come i parametri pointer della sezione 13.7. Il nome del parametro lo dice; con `const` sui primi due lo direbbe anche il prototipo.
 
 ### Esercizio 14.6 — I prestiti della biblioteca
 
@@ -1023,11 +1023,11 @@ Un sensore misura l'umidità del terreno di un orto (in percentuale, da 0 a 100)
 1. Scrivi una funzione **ricorsiva** `int sum(int v[], int n)` che restituisce la somma delle misure. Qual è il caso base? Usala per calcolare la media.
 2. Scrivi una funzione ricorsiva che dice se **tutte** le misure sono sopra il 30 % (terreno abbastanza umido). Che cosa restituisce per un array vuoto, e perché?
 3. Una sequenza si dice **palindroma** se letta al contrario è uguale: `40 35 30 35 40`. Scrivi una funzione ricorsiva `int is_palindrome(int v[], int first, int last)` che confronta gli estremi e poi chiama sé stessa sulla parte interna. Qual è il caso base, con un numero pari e con un numero dispari di elementi?
-4. Disegna la pila delle chiamate di `sum` con l'array `{40, 35, 30}`: quanti RDA ci sono al massimo? Che cosa contiene, in ognuno, il parametro `v`?
+4. Disegna lo stack delle chiamate di `sum` con l'array `{40, 35, 30}`: quanti RDA ci sono al massimo? Che cosa contiene, in ognuno, il parametro `v`?
 
 ## La libreria del capitolo
 
-Nella sezione 13.8 abbiamo raccolto le funzioni della calcolatrice in una **libreria** (un modulo): un file di intestazione `.h` con i prototipi e un file `.c` con le definizioni. Da questo capitolo in poi ogni capitolo ha la sua libreria, che cresce con gli esercizi e si riusa nei capitoli successivi, come succede nelle aziende, dove ognuno lavora sul proprio modulo rispettando i prototipi concordati con il gruppo.
+Nella sezione 13.8 abbiamo raccolto le funzioni della calcolatrice in una **libreria** (un modulo): un header file `.h` con i prototipi e un file `.c` con le definizioni. Da questo capitolo in poi ogni capitolo ha la sua libreria, che cresce con gli esercizi e si riusa nei capitoli successivi, come succede nelle aziende, dove ognuno lavora sul proprio modulo rispettando i prototipi concordati con il gruppo.
 
 Le librerie del corso hanno nomi **inglesi**, come quasi tutto il codice che si incontra fuori dalla scuola, e ogni funzione comincia con un **prefisso** che dice a quale libreria appartiene: qui `vect_`, da *vector*. Le librerie degli array sono due:
 

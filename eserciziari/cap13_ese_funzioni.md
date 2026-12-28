@@ -116,7 +116,7 @@ Il numero di sei e la media si avvicinano ai valori attesi (circa un sesto di `N
 
 ### P13.06 · [CARTA]
 
-**La pila a mano.** Un programma ha queste funzioni:
+**Lo stack a mano.** Un programma ha queste funzioni:
 
 ```c
 int successor(int x) {
@@ -139,10 +139,10 @@ int total(int x) {
 Il `main` chiama `total(3)`.
 
 1. Elenca **in ordine** tutte le chiamate e i ritorni, con i valori restituiti. Qual è il risultato?
-2. Disegna la pila nel momento in cui `successor(3)` sta per restituire il suo valore **nella prima** chiamata: quali RDA ci sono e che cosa contengono?
+2. Disegna lo stack nel momento in cui `successor(3)` sta per restituire il suo valore **nella prima** chiamata: quali RDA ci sono e che cosa contengono?
 3. Quanti RDA di `successor` vengono creati in tutto? Qual è il **massimo** numero di RDA presenti contemporaneamente, `main` compreso?
 4. Perché le due istruzioni `p = …;` e `s = …;` sono separate, e non è scritto `return twice_next(x) + successor(x);`? (Suggerimento: leggi di nuovo che cosa dice il C sull'ordine di valutazione.)
-5. Con il modello di calcolo dell'RDA (`int` 4 byte, indirizzo di ritorno 8 byte) calcola la dimensione dell'RDA di `successor`, `twice_next` e `total`, indicando i singoli termini. Quanti byte occupa la pila nel momento del punto 2, se l'RDA del `main` è di 16 byte?
+5. Con il modello di calcolo dell'RDA (`int` 4 byte, indirizzo di ritorno 8 byte) calcola la dimensione dell'RDA di `successor`, `twice_next` e `total`, indicando i singoli termini. Quanti byte occupa lo stack nel momento del punto 2, se l'RDA del `main` è di 16 byte?
 
 ### P13.07
 
@@ -269,13 +269,13 @@ int main(void) {
 
 1. Che cosa stampa? In quale ordine escono le tre righe e perché?
 2. Quante variabili di nome `level` ci sono? Per ciascuna scrivi dove è visibile e quando nasce e muore. Quale `level` stampa l'ultima riga del `main`?
-3. Perché `calls` vale 3 in **tutte** e tre le righe, mentre `level` è diverso in ciascuna? (Disegna la pila nel momento di massima profondità.)
+3. Perché `calls` vale 3 in **tutte** e tre le righe, mentre `level` è diverso in ciascuna? (Disegna lo stack nel momento di massima profondità.)
 4. Che cosa segnala il compilatore con `-Wshadow`? Come cambierebbe l'output se `calls` non fosse `static`?
-5. Riassumi in una tabella con le colonne **variabile**, **valore**, **visibilità** e **tempo di vita** (*life-time*) tutte le variabili del programma, parametro `n` compreso. Quali sono automatiche e quali statiche? Quale variabile è mascherata, e dove?
+5. Riassumi in una tabella con le colonne **variabile**, **valore**, **scope** e **lifetime** tutte le variabili del programma, parametro `n` compreso. Quali sono automatiche e quali statiche? Quale variabile è mascherata, e dove?
 
 ### P13.14 · [CARTA]
 
-**Quanto pesa la pila.** Usa il modello di computer a 64 bit: `char` 1 byte, `int` 4, `double` e `long long` 8, ogni indirizzo (puntatore o indirizzo di ritorno) 8. Un programma di cassa contiene queste funzioni:
+**Quanto pesa lo stack.** Usa il modello di computer a 64 bit: `char` 1 byte, `int` 4, `double` e `long long` 8, ogni indirizzo (pointer o indirizzo di ritorno) 8. Un programma di cassa contiene queste funzioni:
 
 ```c
 void print_frame(char symbol, int width) {
@@ -433,7 +433,7 @@ Qual è il caso base di ciascuna funzione? Perché qui i **prototipi** sono indi
 
 ### P13.21
 
-**Fibonacci contato.** Scrivi `fib_g(n)`, la versione ricorsiva di Fibonacci con un **contatore globale** delle chiamate, e `fib_p(n, calls)`, che lo conta con un **parametro puntatore** (`long long *calls`). Stampa, per lo stesso `n`, il valore e il numero di chiamate calcolato nei due modi.
+**Fibonacci contato.** Scrivi `fib_g(n)`, la versione ricorsiva di Fibonacci con un **contatore globale** delle chiamate, e `fib_p(n, calls)`, che lo conta con un **parametro pointer** (`long long *calls`). Stampa, per lo stesso `n`, il valore e il numero di chiamate calcolato nei due modi.
 
 **Input:** un intero `n`.
 
@@ -477,15 +477,15 @@ Con il passaggio per ____ (1) la funzione riceve una ____ (2) dell'argomento e n
 
 ### Q13.03 · Completa
 
-*Banca di parole:* procedura, funzione, intestazione, invocazione, firma, chiamante, chiamato, mascheramento, *scope*, *life-time*, automatiche, statica, globale, riuso, velocità, manutenzione.
+*Banca di parole:* procedura, funzione, intestazione, invocazione, firma, chiamante, chiamato, shadowing, scope, lifetime, automatiche, statica, globale, riuso, velocità, manutenzione.
 
 Un sottoprogramma che restituisce un valore è una ____ (1); uno che non restituisce niente (in C, una funzione `void`) è una ____ (2). La prima riga della definizione è l'____ (3); il prototipo si chiama anche ____ (4) della funzione. La messa in esecuzione di una funzione si chiama chiamata o ____ (5), e il blocco di codice da cui parte è il ____ (6). La parte di programma in cui un nome è visibile è lo ____ (7), il periodo in cui la variabile esiste è il ____ (8). Le variabili locali, che nascono e muoiono con la chiamata, si dicono ____ (9); una locale dichiarata `static` è una variabile ____ (10). Se una locale ha lo stesso nome di una globale si ha il ____ (11). Le funzioni favoriscono il ____ (12) del codice e la sua ____ (13), ma non ne aumentano la ____ (14).
 
 ### Q13.04 · Completa
 
-*Banca di parole:* segmenti, codice, dati, heap, pila, LIFO, FIFO, record di attivazione, valore di ritorno, indirizzo di ritorno, compilazione, esecuzione, coda.
+*Banca di parole:* segment, codice, dati, heap, stack, LIFO, FIFO, record di attivazione, valore di ritorno, indirizzo di ritorno, compilazione, esecuzione, coda.
 
-La memoria di un programma è divisa in ____ (1). Le istruzioni compilate stanno nel segmento del ____ (2) (*text*), le variabili globali e `static` in quello dei ____ (3), le variabili dinamiche nello ____ (4). A ogni chiamata nella ____ (5) si crea un ____ (6), che contiene i parametri, le variabili locali, il ____ (7) e l'____ (8). La pila segue la logica ____ (9): l'ultimo arrivato è il primo a uscire; il contrario, ____ (10), è la logica della ____ (11). La dimensione di un RDA si conosce già in ____ (12).
+La memoria di un programma è divisa in ____ (1). Le istruzioni compilate stanno nel segment del ____ (2) (*text*), le variabili globali e `static` in quello dei ____ (3), le variabili dinamiche nello ____ (4). A ogni chiamata nello ____ (5) si crea un ____ (6), che contiene i parametri, le variabili locali, il ____ (7) e l'____ (8). Lo stack segue la logica ____ (9): l'ultimo arrivato è il primo a uscire; il contrario, ____ (10), è la logica della ____ (11). La dimensione di un RDA si conosce già in ____ (12).
 
 ### Q13.05 · Completa
 
@@ -565,7 +565,7 @@ q = p;
 printf("%d %d\n", a, b);
 ```
 
-Disegna le variabili e i puntatori dopo ogni istruzione.
+Disegna le variabili e i pointer dopo ogni istruzione.
 
 ### Q13.10 · Cosa stampa
 
@@ -665,7 +665,7 @@ Che differenza c'è tra `#define MAX 10`, `x = MAX + 1;` e `int twice(int n) { r
 
 ### Q13.16 · Rispondi in una frase
 
-Che cosa succede nella pila quando una funzione viene chiamata e quando termina?
+Che cosa succede nello stack quando una funzione viene chiamata e quando termina?
 
 **Parole da usare:** RDA · chiamata · ritorno · variabili locali
 

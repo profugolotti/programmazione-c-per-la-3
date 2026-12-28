@@ -184,7 +184,7 @@ Perché non si può scrivere `if (week1 == week2)` per sapere se le settimane so
 
 ### P14.09 · [CARTA]
 
-**La pila con un array.** Considera il programma:
+**Lo stack con un array.** Considera il programma:
 
 ```c
 #include <stdio.h>
@@ -213,7 +213,7 @@ int sum(int v[], int n) {
 }
 ```
 
-1. Disegna la pila mentre `sum` è in esecuzione, come nelle figure del Capitolo 13: a sinistra la chiamata con i valori dei parametri, dentro ogni RDA le variabili. Dove si trovano i 100 elementi di `data`? Che cosa contiene il parametro `v`?
+1. Disegna lo stack mentre `sum` è in esecuzione, come nelle figure del Capitolo 13: a sinistra la chiamata con i valori dei parametri, dentro ogni RDA le variabili. Dove si trovano i 100 elementi di `data`? Che cosa contiene il parametro `v`?
 2. Con il modello del Capitolo 13 (`int` 4 byte, indirizzi 8 byte; in ogni RDA parametri, variabili locali, valore di ritorno se non `void`, indirizzo di ritorno), calcola la dimensione dell'RDA di `main` e di quello di `sum`.
 3. Che cosa cambia nei due RDA se `N` diventa 1000? Perché passare un array a una funzione «costa poco»?
 4. Se `sum` contenesse l'istruzione `v[0] = 99;`, il `main` se ne accorgerebbe? Perché, mentre con un parametro `int` non succederebbe?
@@ -438,7 +438,7 @@ Che cosa deve stampare il programma quando entra la nona auto? Quali controlli s
 
 ### P14.20 · [LIB]
 
-**La libreria `my_vect_utils`.** Il file di intestazione `my_vect_utils.h` è nella dispensa (sezione «La libreria del capitolo») e te lo fornisce il docente: **non va modificato**. Scrivi il file `my_vect_utils.c` con le definizioni di tutte le funzioni, rispettando i commenti del `.h`. Poi collaudalo con il programma di prova `test_my_vect_utils.c`, già pronto, che chiama ogni funzione su casi noti e stampa `ok` oppure `ERRORE`:
+**La libreria `my_vect_utils`.** L'header file `my_vect_utils.h` è nella dispensa (sezione «La libreria del capitolo») e te lo fornisce il docente: **non va modificato**. Scrivi il file `my_vect_utils.c` con le definizioni di tutte le funzioni, rispettando i commenti del `.h`. Poi collaudalo con il programma di prova `test_my_vect_utils.c`, già pronto, che chiama ogni funzione su casi noti e stampa `ok` oppure `ERRORE`:
 
 ```c
 /* test_my_vect_utils.c - prova le funzioni di my_vect_utils su casi noti.
@@ -611,7 +611,7 @@ Un array è una sequenza di elementi dello ____ (1), memorizzati in celle ____ (
 
 ### Q14.02 · Completa
 
-*Banca di parole:* indirizzo, copia, dimensione, modificare, parentesi quadre, 8, 4, `return`, parametro in uscita, puntatore.
+*Banca di parole:* indirizzo, copia, dimensione, modificare, parentesi quadre, 8, 4, `return`, parametro in uscita, pointer.
 
 Quando si passa un array a una funzione, nella chiamata si scrive il nome senza ____ (1). La funzione riceve l'____ (2) del primo elemento, non una ____ (3) degli elementi: per questo può ____ (4) l'array del chiamante. Il parametro `int v[]` è in realtà un ____ (5) e nel modello del Capitolo 13 occupa ____ (6) byte, qualunque sia la lunghezza dell'array; per questo la ____ (7) si passa in un parametro a parte. Una funzione non può restituire un array con ____ (8): il risultato si scrive in un array passato come ____ (9).
 
@@ -708,7 +708,7 @@ void f(int v[], int n) {
 }
 ```
 
-Che cosa stampa `f(b, 5)` con `int b[] = {5, 2, 8, 1, 4};`? E se la `printf` (con il suo `if`) si sposta **prima** della chiamata ricorsiva? Quanti RDA di `f` ci sono al massimo nella pila?
+Che cosa stampa `f(b, 5)` con `int b[] = {5, 2, 8, 1, 4};`? E se la `printf` (con il suo `if`) si sposta **prima** della chiamata ricorsiva? Quanti RDA di `f` ci sono al massimo nello stack?
 
 ### Q14.08 · Trova l'errore
 
