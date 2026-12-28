@@ -18,6 +18,7 @@ Dispense ed eserciziari del corso. Il materiale si aggiorna automaticamente dura
 - [CAPITOLO 12: Funzioni di libreria](dispense/cap12_funzioni_di_libreria.md)
 - [CAPITOLO 13: Funzioni proprie](dispense/cap13_funzioni.md)
 - [CAPITOLO 14: Array monodimensionali](dispense/cap14_array.md)
+- [CAPITOLO 15: Stringhe](dispense/cap15_stringhe.md)
 
 ## Eserciziari
 
